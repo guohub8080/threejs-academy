@@ -1,0 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* MiSans（小米开源中文字体，unicode-range 分片按需加载） */
+@import url('https://cdn.jsdelivr.net/npm/misans@4.1.0/lib/Normal/MiSans-Regular.min.css');
+@import url('https://cdn.jsdelivr.net/npm/misans@4.1.0/lib/Normal/MiSans-Medium.min.css');
+@import url('https://cdn.jsdelivr.net/npm/misans@4.1.0/lib/Normal/MiSans-Semibold.min.css');
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./tailwind-theme.css";
+@import "./typography.css";
+
+/* ===== 全局细节打磨 ===== */
+
+/* 代码编辑器与行号统一 Consolas（cm-scroller/cm-content 会覆盖继承，必须显式命中） */
+.cm-editor,
+.cm-editor .cm-scroller,
+.cm-editor .cm-content,
+.cm-editor .cm-gutters,
+.cm-editor .cm-lineNumbers .cm-gutterElement {
+  font-family: 'Consolas', 'Cascadia Mono', 'JetBrains Mono', 'Courier New', monospace !important;
+  font-size: 13px;
+}
+.cm-editor.cm-focused {
+  outline: none !important;
+}
+
+/* GitHub Dark Dimmed 风格滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(213 12% 32%) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: hsl(213 12% 30%);
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: hsl(213 12% 40%);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 文本选区用主色半透明 */
+::selection {
+  background: hsl(20 88% 58% / 0.30);
+}
+
+/* 键盘可访问性：统一 focus 轮廓 */
+:focus-visible {
+  outline: 2px solid hsl(24 90% 55%);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
