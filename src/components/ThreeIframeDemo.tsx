@@ -12,9 +12,8 @@ interface ThreeIframeDemoProps {
   params?: unknown;
 }
 
-// three UMD 本地文件：不依赖外网 CDN，不受浏览器跟踪防护/断网影响
-// （srcdoc iframe 继承父页面 base，相对路径在 dev 与 Pages 子路径下都正确）
-const THREE_UMD_URL = 'vendor/three.min.js';
+// three ESM 模块（本地托管，无 CDN 依赖；srcdoc iframe 继承父页面 base，相对路径通用）
+const THREE_ESM_URL = 'vendor/three.module.min.js';
 
 /**
  * iframe 宿主：加载一次 three.js + 运行环境，之后代码更新通过 postMessage
@@ -40,7 +39,6 @@ function buildHarnessHtml(): string {
 </head>
 <body>
   <div id="error-bar"></div>
-  <script src="${THREE_UMD_URL}"></script>
   <script>
     (function() {
       var errorBar = document.getElementById('error-bar');
@@ -109,9 +107,17 @@ function buildHarnessHtml(): string {
       window.PARAMS = {};
       var paramListeners = [];
       window.onParamChange = function(cb) { paramListeners.push(cb); };
-
-      if (parent) parent.postMessage({ type: 'three-demo-ready' }, '*');
     })();
+  </script>
+  <!-- three.js 以 ESM 方式加载（现代标准，无 UMD 弃用警告），挂到 window.THREE 后通知父页面就绪 -->
+  <script type="module">
+    try {
+      const THREE_NS = await import('${THREE_ESM_URL}');
+      window.THREE = THREE_NS;
+      parent.postMessage({ type: 'three-demo-ready' }, '*');
+    } catch (e) {
+      parent.postMessage({ type: 'three-demo-error', message: 'three.js 加载失败: ' + (e && e.message || e) }, '*');
+    }
   </script>
 </body>
 </html>`;
