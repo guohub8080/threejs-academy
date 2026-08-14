@@ -12,8 +12,9 @@ interface ThreeIframeDemoProps {
   params?: unknown;
 }
 
-// THREE UMD CDN（只在 iframe 首次加载时下载一次，之后常驻）
-const THREE_UMD_URL = 'https://unpkg.com/three@0.160.0/build/three.min.js';
+// three UMD 本地文件：不依赖外网 CDN，不受浏览器跟踪防护/断网影响
+// （srcdoc iframe 继承父页面 base，相对路径在 dev 与 Pages 子路径下都正确）
+const THREE_UMD_URL = 'vendor/three.min.js';
 
 /**
  * iframe 宿主：加载一次 three.js + 运行环境，之后代码更新通过 postMessage
@@ -130,15 +131,10 @@ export default function ThreeIframeDemo({ code, className }: ThreeIframeDemoProp
     }
   }, []);
 
-  // iframe 只加载一次
+  // iframe 只加载一次（srcdoc 方式：无需 allow-same-origin，沙箱更严格且无逃逸警告）
   useEffect(() => {
     if (!iframeRef.current) return;
-    const html = buildHarnessHtml();
-    const blob = new Blob([html], { type: 'text/html' });
-    iframeRef.current.src = URL.createObjectURL(blob);
-    return () => {
-      URL.revokeObjectURL(iframeRef.current?.src || '');
-    };
+    iframeRef.current.srcdoc = buildHarnessHtml();
   }, []);
 
   // 监听 iframe 消息：就绪 / 成功 / 失败
@@ -221,7 +217,7 @@ export default function ThreeIframeDemo({ code, className }: ThreeIframeDemoProp
             ref={iframeRef}
             title="three-demo"
             className="h-full w-full border-0"
-            sandbox="allow-scripts allow-same-origin"
+            sandbox="allow-scripts"
           />
         </div>
       </CardContent>
