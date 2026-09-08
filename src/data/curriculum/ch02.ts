@@ -789,7 +789,7 @@ ch02-demo-sceneadd
 
 回忆第一章的渲染管线。调用 \`renderer.render(scene, camera)\` 时，Three.js 大致做了：
 
-\`\`\`
+\`\`\`text
 scene（树形结构）
    ↓ 遍历场景图，收集可见物体（视锥剔除）
    ↓ 把每个 Mesh 的 geometry/material 数据上传 GPU（有缓存）
@@ -798,7 +798,7 @@ camera（投影矩阵 + 视图矩阵）
 WebGL 管线
    ↓ 顶点着色 → 图元装配 → 光栅化 → 片元着色 → 测试混合
 canvas（帧缓冲）
-\`\`\`
+\`\`\`text
 
 也就是说：**Scene 提供"画什么"，Camera 提供"从哪看"，Renderer 负责"怎么画"**。三大件的名字就是管线的三个问题的答案。
 
@@ -823,7 +823,7 @@ GPU 里最终用的 \`gl_Position = projectionMatrix × viewMatrix × modelMatri
 
 透视相机的可见区域是一个**平截头四棱锥（frustum）**：
 
-\`\`\`
+\`\`\`text
         相机 ▽ (fov 张角)
         /|\\
        / | \\        far 远裁面
@@ -831,7 +831,7 @@ GPU 里最终用的 \`gl_Position = projectionMatrix × viewMatrix × modelMatri
      /   |   \\
     / near \\   ──── 近处被裁掉
    +--------+
-\`\`\`
+\`\`\`text
 
 near 与 far 之间的物体才可能被渲染。渲染前 Three.js 还会用这个视锥做**剔除（culling）**——完整在视锥外的物体直接跳过绘制，这是重要的性能优化。
 
@@ -924,13 +924,13 @@ ch02-demo-fov
 
 回忆第一章手写的三角形——你直接往 buffer 里塞顶点。Three.js 的 BoxGeometry/SphereGeometry 等内置几何体，本质就是**帮你生成这些 buffer 的工厂函数**：
 
-\`\`\`
+\`\`\`text
 BufferGeometry
  ├── position 属性 (XYZ × N 个顶点)
  ├── normal   属性 (法线，光照计算用)
  ├── uv       属性 (贴图坐标 0~1)
  └── index    (哪些顶点连成三角形，省空间)
-\`\`\`
+\`\`\`text
 
 比如 \`SphereGeometry(0.6, 32, 32)\` 的两个 32 分别是"经度分段数、纬度分段数"——分段越多，球越圆，但顶点越多、越费性能。把它改成 \`(0.6, 8, 6)\` 你会看到一个明显的"多面球"。**所有内置几何体的圆滑程度都是参数化的**，这是性能与画质的第一处权衡点。
 
@@ -944,14 +944,14 @@ ch02-demo-segments
 
 材质最终都会被编译成 WebGL 着色器程序。区别在于各材质使用的光照模型复杂度：
 
-\`\`\`
+\`\`\`text
 片元颜色 = ?
 Basic   : 颜色本身（EMISSIVE 直出，跳过光照）
 Lambert : 环境光 + 漫反射(max(dot(N,L),0))
 Phong   : Lambert + 镜面高光(pow(dot(N,H), shininess))
 Standard: PBR —— 用金属度/粗糙度做基于物理的能量守恒光照
 Normal  : 把法线向量直接映射为 RGB 颜色（调试神器）
-\`\`\`
+\`\`\`text
 
 从上到下：越接近真实物理，消耗的 uniform 和计算越多。右侧预览第二行从左到右正好是这个进化顺序——注意 Basic 球是"死平"的红（完全不受那盏平行光影响），而 Standard 球有柔和的明暗过渡和金属反光。
 
@@ -1034,7 +1034,7 @@ ch02-demo-pbr
 
 最直观的心智模型是**太阳系**：月球不绕太阳转，也不绕地球"绝对空间"转——它挂在地球这个父节点下，跟着地球一起绕太阳。主演示就是一个迷你太阳系：太阳 → 行星 → 卫星三层嵌套，你只需要旋转中间的"轨道组"，卫星就自动走出复杂而正确的轨迹。
 
-\`\`\`
+\`\`\`text
 scene
  ├── sun（自转）
  ├── orbit1（Group：绕 Y 轴公转）
@@ -1044,17 +1044,17 @@ scene
  └── orbit2（反向公转）
       └── planet2（自转轴倾斜）
            └── ring（环，跟随行星）
-\`\`\`
+\`\`\`text
 
 ## 底层原理剖析：矩阵的层级组合
 
 第一章我们说过，物体的世界变换 = 模型矩阵（modelMatrix）。在场景图里，这个矩阵是**逐层相乘**得到的：
 
-\`\`\`
+\`\`\`text
 moon.worldMatrix = scene.matrixWorld × orbit1.matrix
                  × planet1.matrix × moonOrbit.matrix
                  × moon.matrix(自身)
-\`\`\`
+\`\`\`text
 
 Three.js 在每次渲染前会从根节点递归**向下更新**每个节点的 matrixWorld（这就是渲染循环里你没有手写、却一直在发生的事）。因此：
 
@@ -1126,19 +1126,19 @@ Three.js 的相机按投影方式分两大家族：
 
 透视投影用透视除法（w 除法）实现"越远压缩越狠"；正交投影则是一个简单的等比缩放 + 平移，**没有 w 除法**：
 
-\`\`\`
+\`\`\`text
 透视: clip = P_persp × view × pos   (w 分量 = -z，除以 w → 近大远小)
 正交: clip = P_ortho × view × pos   (w 恒为 1     → 大小与 z 无关)
-\`\`\`
+\`\`\`text
 
-\`\`\`
+\`\`\`text
 透视相机视锥：              正交相机视域：
    \\      far  /             ┌──────┐ far
     \\    /█   /               │ ████ │
      \\  /█   /                │ ████ │  ← 长方体，不收敛
       \\/____/                 │ ████ │
         near                  └──────┘ near
-\`\`\`
+\`\`\`text
 
 **正交相机没有"离得近看得大"这回事**——它的可视区域是一个长方体（left/right/top/bottom/near/far）。也因此：正交相机"拉远镜头"不是改 position.z，而是**缩小可视长方体**（演示里的"正交视野"参数改的就是这个）。
 
@@ -1194,10 +1194,10 @@ ch02-demo-ortho-zoom
 
 浏览器把 1 个 CSS 像素"当作" 1 个物理像素渲染时，Retina 屏（dpr=2）就有 2×2 的物理像素被同一个颜色填充——于是糊。\`renderer.setPixelRatio(window.devicePixelRatio)\` 让每个物理像素真正参与渲染，画面立刻锐利。
 
-\`\`\`
+\`\`\`text
 CSS 尺寸 300×300, pixelRatio=1  →  缓冲 300×300（Retina 屏上糊）
 CSS 尺寸 300×300, pixelRatio=2  →  缓冲 600×600（清晰，但像素量 ×4）
-\`\`\`
+\`\`\`text
 
 两层尺寸的关系，用最小场景亲手验证一遍——画布左上角会实时打印 CSS 尺寸、缓冲尺寸与当前 ratio，三个数字对得清清楚楚：
 
@@ -1274,20 +1274,20 @@ renderer.setViewport(x, y, w, h)  // 设置映射区域
 renderer.setScissor(x, y, w, h)   // 设置裁剪矩形
 renderer.setScissorTest(true)     // 开启裁剪
 renderer.render(scene, camA)      // 只画在这块区域
-\`\`\`
+\`\`\`text
 
 **坐标系注意**：viewport 原点在画布**左下角**（WebGL 传统），y 向上——和 DOM 的左上角相反。右侧预览"侧视图放右下"是 y=0，"俯视图放右上"是 y=h/2。
 
 分视口渲染流程：
 
-\`\`\`
+\`\`\`text
 清屏(自动或手动 clear)
 for each (camera, rect):
     setViewport(rect) + setScissor(rect)
     camera.aspect = rect.w / rect.h
     camera.updateProjectionMatrix()
     renderer.render(scene, camera)
-\`\`\`
+\`\`\`text
 
 每个视口用不同相机时，aspect 必须按各自矩形更新，否则分屏里画面被拉伸。
 

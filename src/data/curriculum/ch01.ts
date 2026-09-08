@@ -735,7 +735,7 @@ GPU 的强大之处在于：排版员有几千个同时工作，填色员有几�
 
 ### 管线全景图
 
-\`\`\`
+\`\`\`text
  顶点数据          顶点着色器         图元装配/光栅化        片元着色器        输出合并
  (CPU 传入)      (每顶点 1 次)      (三角形→片元)        (每片元 1 次)     (测试+混合)
 ┌────────┐      ┌──────────┐      ┌──────────────┐      ┌──────────┐     ┌─────────┐
@@ -745,7 +745,7 @@ GPU 的强大之处在于：排版员有几千个同时工作，填色员有几�
 │uv ...  │      └──────────┘      └──────────────┘      └──────────┘     └────┬────┘
 └────────┘                                                                ▼
                                                                         屏幕/帧缓冲
-\`\`\`
+\`\`\`text
 
 #### 各阶段详解
 
@@ -759,7 +759,7 @@ GPU 的强大之处在于：排版员有几千个同时工作，填色员有几�
 
 \`\`\`glsl
 gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
-\`\`\`
+\`\`\`text
 
 这一行就是 Three.js 中物体 position/rotation/scale、相机位置、相机投影参数共同作用的地方。
 
@@ -900,17 +900,17 @@ varying vec3 v_color;         // 类型与名字必须与顶点端一致
 void main() {
   gl_FragColor = vec4(v_color, 1.0);  // 内置输出：RGBA 颜色
 }
-\`\`\`
+\`\`\`text
 
 三角形内部那渐变的颜色就是 varying 插值的结果：3 个顶点分别是玫红/蓝/青绿，光栅化时每个片元按重心坐标加权混合三个顶点的颜色。
 
 #### 着色器编译流程
 
-\`\`\`
+\`\`\`text
 源码字符串 ──createShader──▶ shader 对象 ──shaderSource──▶ 装载源码
        ──compileShader──▶ 编译 ──┐
                                   ├─attachShader × 2 ──▶ program ──linkProgram──▶ 可执行
-\`\`\`
+\`\`\`text
 
 这与 C 语言的"编译 → 链接"完全同构：顶点/片元着色器是两个"目标文件"，program 是链接出的"可执行文件"，\`useProgram\` 相当于"加载运行"。
 
@@ -1001,7 +1001,7 @@ ch01-demo-lin
 
 交错布局（interleaved，主演示 默认模式）：
 
-\`\`\`
+\`\`\`text
 字节:    0    4    8   12   16   |  20   24   28   32   36  |  40 ...
        ┌────位置────┬────颜色────┐┌────位置────┬────颜色────┐
        │ x0   y0   │ r0   g0  b0││ x1   y1   │ r1   g1  b1││ ...
@@ -1009,14 +1009,14 @@ ch01-demo-lin
      offset=0      │        offset=8 (2*4)  │
   位置属性 ◀───────┘       颜色属性 ◀────────┘
   stride = 5 个 float × 4 字节 = 20 字节（两个属性共用同一个 stride）
-\`\`\`
+\`\`\`text
 
 分离布局（separate，切换参数后）：
 
-\`\`\`
+\`\`\`text
 缓冲区 A（只放位置）: [x0 y0  x1 y1  x2 y2]        stride = 0, offset = 0
 缓冲区 B（只放颜色）: [r0 g0 b0  r1 g1 b1 ...]     stride = 0, offset = 0
-\`\`\`
+\`\`\`text
 
 \`stride = 0\` 是一个语法糖，表示"数据紧密排列，步长就等于 size × 类型大小"。
 
@@ -1041,7 +1041,7 @@ ch01-demo-stride
 \`\`\`js
 gl.vertexAttribPointer(location, size, type, normalized, stride, offset)
 //                     ▲属性槽  ▲几个分量  ▲数据类型  ▲是否归一化  ▲步长(字节) ▲起始偏移(字节)
-\`\`\`
+\`\`\`text
 
 ### Three.js 中的对应物
 
@@ -1051,7 +1051,7 @@ Three.js 的 \`BufferGeometry\` 默认用分离布局，属性按名字组织：
 const geo = new THREE.BufferGeometry()
 geo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
 geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-\`\`\`
+\`\`\`text
 
 而所有内置几何体（BoxGeometry 等）内部自动帮你完成了"创建缓冲 → 设置指针 → 上传数据"的全过程。你还可以这样查看一个几何体的顶点结构：
 
@@ -1060,7 +1060,7 @@ const geo = new THREE.BoxGeometry(1, 1, 1)
 console.log(geo.attributes.position.count)   // 24（每面 4 顶点）
 console.log(geo.attributes.normal.count)     // 24
 console.log(geo.index.count)                 // 36（12 个三角形 × 3）
-\`\`\`
+\`\`\`text
 
 ### 常见坑与排障
 
@@ -1100,10 +1100,10 @@ console.log(geo.index.count)                 // 36（12 个三角形 × 3）
 
 TRIANGLE_STRIP 为什么高效？画 4 个连续三角形只需 6 个顶点（而非 12 个），顶点着色器少执行一半：
 
-\`\`\`
+\`\`\`text
 TRIANGLE_STRIP 顶点 v0 v1 v2 v3 v4 v5：
   (v0,v1,v2) (v2,v1,v3)* (v2,v3,v4) (v4,v3,v5)*   ← * 处 GPU 自动翻转绕向
-\`\`\`
+\`\`\`text
 
 FAN 的妙处在于"所有三角形共享第 0 个顶点"。下面这个 demo 用「中心 + 圆周 n 点」一份顶点表画任意正多边形：拖动边数从 3 一路拉到 32，看着三角形逐渐变成圆——顶点数据的组织方式始终没变：
 
@@ -1117,7 +1117,7 @@ ch01-demo-fan
 
 **索引绘制（indexed drawing）** 的思路：顶点表只存一份，另建一张**索引表**记录"第几个三角形用了哪几个顶点编号"：
 
-\`\`\`
+\`\`\`text
 顶点表（4 个顶点，无重复）        索引表（2 个三角形，引用顶点编号）
 ┌─────────────────┐            ┌──────────────────┐
 │ 0: 左上 (x,y,rgb)│            │ 三角形 A: 0, 1, 2 │
@@ -1125,7 +1125,7 @@ ch01-demo-fan
 │ 2: 左下           │            └──────────────────┘
 │ 3: 右下           │  ◀─── 索引值就是"顶点表下标"
 └─────────────────┘
-\`\`\`
+\`\`\`text
 
 对应的 WebGL 调用差异：
 
@@ -1142,7 +1142,7 @@ Three.js 中你可以直接验证：
 const geo = new THREE.BoxGeometry(1, 1, 1)
 geo.index.count      // 36 = 12 个三角形 × 3 个索引
 geo.attributes.position.count  // 24 个顶点（每面 4 个，8 个"角"被拆成 24 份以携带不同法线）
-\`\`\`
+\`\`\`text
 
 注意：BoxGeometry 用了 24 而不是 8 个顶点——因为立方体每个面的法线不同，同一个"角"在 3 个面上需要 3 份不同法线。**属性决定顶点是否可合并**，这是模型制作的常识。
 
@@ -1201,7 +1201,7 @@ gl.uniform2f(loc, 1.0, 2.0)      // vec2
 gl.uniform3f(loc, 1, 0, 0)       // vec3（颜色/方向光）
 gl.uniform4f(loc, 1, 0, 0, 1)    // vec4
 gl.uniformMatrix4fv(loc, false, m) // mat4（模型/视图/投影矩阵，Three.js 内部每帧都在做）
-\`\`\`
+\`\`\`text
 
 注意 \`gl.uniform*\` 影响的是"**当前 useProgram 选中的程序**"，且值会一直保留到下次修改——不必每帧重传不变化的 uniform（但每帧重传也没错，只是多花一点带宽）。
 
@@ -1217,7 +1217,7 @@ Three.js 里你早就用过它，只是被封装了一层：
 material.color.set(0xff8800)   // → 片元着色器 uniform vec3 diffuse
 material.opacity = 0.5         // → uniform float opacity
 renderer.render(...)           // → Three.js 自动 uniform3f 上传
-\`\`\`
+\`\`\`text
 
 自定义 \`ShaderMaterial\` 时则直接声明：
 
@@ -1229,20 +1229,20 @@ new THREE.ShaderMaterial({
   },
   vertexShader: \`...\`, fragmentShader: \`...\`,
 })
-\`\`\`
+\`\`\`text
 
 ### varying：光栅化器的免费插值
 
 varying 的魔法发生在光栅化阶段：三角形三个顶点各写入一个值后，GPU 为三角形内部每个片元计算**重心坐标加权平均**：
 
-\`\`\`
+\`\`\`text
 顶点 A 输出 v = 1.0        ● A
 顶点 B 输出 v = 0.0       / \\
                         / P  \\      P 处 v ≈ (A 的权重)×1.0 + (B 权重)×0 + (C 权重)×0
                        /______\\     权重 = P 相对各顶点的面积占比
                      ● B      ● C   （v 在 P 处 = A 对面的子三角形面积 / 总面积）
                      v = 0     v = 0
-\`\`\`
+\`\`\`text
 
 上一节三角形的渐变色、纹理映射、法线插值出的平滑光照（Phong shading），全部由这条通道实现。
 

@@ -8,6 +8,8 @@ import { cn } from '@/lib/utils';
 interface ThreeIframeDemoProps {
   code: string;
   className?: string;
+  /** 当前预览的演示标题（显示在面板头部，切换时随之更新） */
+  title?: string;
   /** 兼容旧调用；参数已迁移到代码头部 */
   params?: unknown;
 }
@@ -76,12 +78,15 @@ function buildHarnessHtml(): string {
       };
 
       function runCode(code) {
-        // 清理上一个 run：移除画布、停掉 interval、隐藏错误条
+        // 清理上一个 run：移除 demo 添加的全部元素（canvas + HUD 文字 div 等），
+        // 只保留宿主自己的错误条；停掉 interval、隐藏错误条
         activeRun++;
         liveTimers.forEach(clearInterval);
         liveTimers = [];
-        var canvases = document.querySelectorAll('canvas');
-        for (var i = 0; i < canvases.length; i++) canvases[i].remove();
+        var kids = document.body.children;
+        for (var i = kids.length - 1; i >= 0; i--) {
+          if (kids[i] !== errorBar) kids[i].remove();
+        }
         errorBar.style.display = 'none';
 
         try {
@@ -109,45 +114,94 @@ function buildHarnessHtml(): string {
       window.onParamChange = function(cb) { paramListeners.push(cb); };
     })();
   </script>
-  <!-- three.js 以 ESM 方式加载（现代标准，无 UMD 弃用警告），挂到 window.THREE 后通知父页面就绪 -->
-  <script type="module">
+  <!-- three.js 加载：源码由父页面注入（__THREE_SOURCE__ 占位）。
+       沙箱 iframe 是不透明源，import() 会被模块 CORS 拦截，
+       故运行时把 ESM 结尾的 export {...} 转成对象赋值，以经典脚本全局执行 -->
+  <script>
+  (function() {
     try {
-      const THREE_NS = await import('${THREE_ESM_URL}');
-      window.THREE = THREE_NS;
+      var src = __THREE_SOURCE__;
+      var m = src.match(/export\\s*\\{([\\s\\S]*?)\\}\\s*;?\\s*$/);
+      if (!m) throw new Error('未在 three.module.min.js 末尾找到 export 语句');
+      var pairs = m[1].split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+      var objSrc = pairs.map(function(p) {
+        var mm = p.match(/^([$\\w]+)\\s+as\\s+([$\\w]+)$/);
+        return mm ? (JSON.stringify(mm[2]) + ':' + mm[1]) : (JSON.stringify(p) + ':' + p);
+      }).join(',');
+      // 去掉 export 语句，追加 window.THREE = { 导出名: 内部名, ... }
+      var body = src.slice(0, m.index) + '\\n;window.THREE={' + objSrc + '};';
+      (0, eval)(body);
       parent.postMessage({ type: 'three-demo-ready' }, '*');
     } catch (e) {
       parent.postMessage({ type: 'three-demo-error', message: 'three.js 加载失败: ' + (e && e.message || e) }, '*');
     }
+  })();
   </script>
 </body>
 </html>`;
 }
 
-export default function ThreeIframeDemo({ code, className }: ThreeIframeDemoProps) {
+// 模块级缓存：three 源码只 fetch 一次（同源请求，无 CORS 问题）
+let threeSourcePromise: Promise<string> | null = null;
+function fetchThreeSource(): Promise<string> {
+  if (!threeSourcePromise) {
+    threeSourcePromise = fetch(THREE_ESM_URL).then(r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.text();
+    });
+  }
+  return threeSourcePromise;
+}
+
+export default function ThreeIframeDemo({ code, className, title }: ThreeIframeDemoProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [ready, setReady] = useState(false);
+  const [, setReady] = useState(false);
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState<string>('');
 
   // 向 iframe 内发送待执行代码（若未就绪则先存起来）
   const pendingRef = useRef<string>('');
+  // 用 ref 保存最新就绪状态，避免 debounce 闭包捕获过期的 ready=false
+  const readyRef = useRef(false);
   const postCode = useCallback((src: string) => {
     if (iframeRef.current?.contentWindow) {
       iframeRef.current.contentWindow.postMessage({ type: 'three-run-code', code: src }, '*');
     }
   }, []);
 
-  // iframe 只加载一次（srcdoc 方式：无需 allow-same-origin，沙箱更严格且无逃逸警告）
+  // iframe 只加载一次（srcdoc 注入：父页面 fetch three 源码后一并写入）
   useEffect(() => {
-    if (!iframeRef.current) return;
-    iframeRef.current.srcdoc = buildHarnessHtml();
+    let cancelled = false;
+    fetchThreeSource()
+      .then(src => {
+        if (!cancelled && iframeRef.current) {
+          // JSON.stringify 生成安全的 JS 字符串字面量，避免源码中的特殊字符破坏语法
+          iframeRef.current.srcdoc = buildHarnessHtml().replaceAll(
+            '__THREE_SOURCE__',
+            JSON.stringify(src),
+          );
+        }
+      })
+      .catch(e => {
+        setStatus('error');
+        setErrorMsg(`three.js 源码加载失败: ${e.message}`);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // 监听 iframe 消息：就绪 / 成功 / 失败
   useEffect(() => {
     function onMsg(e: MessageEvent) {
       if (e.data?.type === 'three-demo-ready') {
+        readyRef.current = true;
         setReady(true);
+        // 就绪后立即冲刷排队中的代码
+        if (pendingRef.current) {
+          postCode(pendingRef.current);
+          pendingRef.current = '';
+        }
       } else if (e.data?.type === 'three-demo-success') {
         setStatus('success');
         setErrorMsg('');
@@ -160,38 +214,32 @@ export default function ThreeIframeDemo({ code, className }: ThreeIframeDemoProp
     return () => window.removeEventListener('message', onMsg);
   }, []);
 
-  // 就绪后立即执行排队中的代码
-  useEffect(() => {
-    if (ready && pendingRef.current) {
-      postCode(pendingRef.current);
-      pendingRef.current = '';
-    }
-  }, [ready, postCode]);
-
   // 代码变化：同文档内重跑（防抖 150ms，无需重建 iframe）
   const debouncedRunRef = useRef(
     debounce((src: string) => {
-      if (ready) postCode(src);
+      if (readyRef.current) postCode(src);
       else pendingRef.current = src;
     }, 150),
   );
   useEffect(() => {
     if (!code) return;
     setStatus('loading');
+    setErrorMsg(''); // 切换/更新时清掉上一个演示的错误残留
     debouncedRunRef.current(code);
   }, [code]);
 
   const runCode = useCallback(() => {
     if (!code) return;
     setStatus('loading');
-    if (ready) postCode(code);
+    setErrorMsg('');
+    if (readyRef.current) postCode(code);
     else pendingRef.current = code;
-  }, [code, ready, postCode]);
+  }, [code, postCode]);
 
   return (
     <Card className={cn('flex h-full flex-col border-border/40 bg-card/50', className)}>
       <div className="flex items-center justify-between border-b border-border/40 px-3 py-2">
-        <span className="text-[11px] text-muted-foreground">实时预览</span>
+        <span className="truncate text-[11px] text-muted-foreground" title={title}>{title ?? '实时预览'}</span>
         <div className="flex items-center gap-1.5">
           {status === 'loading' && (
             <span className="flex items-center gap-1 text-[11px] text-muted-foreground">

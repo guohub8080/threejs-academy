@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 /* MiSans（小米开源中文字体，unicode-range 分片按需加载） */
 @import url('https://cdn.jsdelivr.net/npm/misans@4.1.0/lib/Normal/MiSans-Regular.min.css');
 @import url('https://cdn.jsdelivr.net/npm/misans@4.1.0/lib/Normal/MiSans-Medium.min.css');
@@ -7,6 +6,15 @@
 @import "tw-animate-css";
 @import "./tailwind-theme.css";
 @import "./typography.css";
+
+/* 基础层：body 跟随主题（Tailwind v4 preflight 不设 body 颜色，
+   之前靠已移除的 lark 样式表兜底，导致整站继承浏览器默认黑字） */
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+}
 
 /* ===== 全局细节打磨 ===== */
 
@@ -22,6 +30,52 @@
 .cm-editor.cm-focused {
   outline: none !important;
 }
+
+/* ===== CodeMirror：Xcode Dark 语法高亮 =====
+   bg #292A30 / 正文 #FFFFFF / 关键字 #FF7AB2 / 字符串 #FF8A70 /
+   数字 #D0BF69 / 类型 #5DD8FF / 注释 #7F8C98 —— Apple Xcode 默认暗色 */
+.cm-editor {
+  background: #292a30 !important;
+}
+.cm-editor .cm-gutters {
+  background: #292a30 !important;
+  border-right: 1px solid #1f1f24 !important;
+}
+.cm-editor .cm-lineNumbers .cm-gutterElement {
+  color: #6c7986 !important;
+}
+.cm-editor .cm-activeLine {
+  background: #34363e !important;
+}
+.cm-editor .cm-activeLineGutter {
+  background: #34363e !important;
+  color: #dadae0 !important;
+}
+.cm-editor .cm-selectionBackground,
+.cm-editor .cm-content ::selection {
+  background: #445069 !important;
+}
+.cm-editor .cm-content { color: #dadae0 !important; }
+.cm-editor .cm-cursor {
+  border-left-color: #ff7ab2 !important;
+}
+/* 语法 token */
+.cm-editor .cm-keyword { color: #ff7ab2 !important; }
+.cm-editor .cm-string,
+.cm-editor .cm-string-2 { color: #ff8a70 !important; }
+.cm-editor .cm-number { color: #d0bf69 !important; }
+.cm-editor .cm-comment { color: #7f8c98 !important; font-style: italic; }
+.cm-editor .cm-def { color: #5dd8ff !important; }
+.cm-editor .cm-variable-2 { color: #9ef1dd !important; }
+.cm-editor .cm-variable-3,
+.cm-editor .cm-type { color: #5dd8ff !important; }
+.cm-editor .cm-property { color: #67b7a4 !important; }
+.cm-editor .cm-operator { color: #ffffff !important; }
+.cm-editor .cm-atom { color: #d0bf69 !important; }
+.cm-editor .cm-meta { color: #dadae0 !important; }
+.cm-editor .cm-tag { color: #ff7ab2 !important; }
+.cm-editor .cm-attribute { color: #9ef1dd !important; }
+.cm-editor .cm-builtin { color: #67b7a4 !important; }
 
 /* GitHub Dark Dimmed 风格滚动条 */
 * {

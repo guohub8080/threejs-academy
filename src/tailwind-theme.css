@@ -9,32 +9,32 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  /* GitHub Dark Dimmed：柔和炭灰底 + 灰蓝正文（非纯白），久看不刺眼 */
-  --background: hsl(213 14% 14%);          /* #1c2128 canvas-subtle */
-  --foreground: hsl(210 24% 73%);          /* #adbac7 fg-default */
-  --card: hsl(213 12% 17%);                /* #262c36 卡片略亮于底 */
-  --card-foreground: hsl(210 24% 73%);
-  --popover: hsl(214 12% 21%);             /* #2d333b */
-  --popover-foreground: hsl(210 24% 73%);
-  --primary: hsl(20 88% 58%);              /* Three.js 橙（暗色下调亮度） */
-  --primary-foreground: hsl(213 14% 10%);
-  --secondary: hsl(214 12% 21%);           /* #2d333b */
-  --secondary-foreground: hsl(210 24% 73%);
-  --muted: hsl(213 12% 18%);
-  --muted-foreground: hsl(210 14% 52%);    /* #768390 fg-muted */
-  --accent: hsl(212 30% 22%);
-  --accent-foreground: hsl(212 70% 72%);   /* #539bf5 蓝提亮 */
-  --info: hsl(212 90% 66%);
-  --info-foreground: hsl(213 14% 10%);
-  --destructive: hsl(4 74% 62%);           /* #e5534b */
+  /* VS Code Dark+：低对比灰阶（#1e1e1e/#252526/#3c3c3c）+ 蓝色交互，代码区保持 Xcode Dark */
+  --background: hsl(0 0% 12%);             /* #1e1e1e 编辑器底 */
+  --foreground: hsl(0 0% 80%);             /* #cccccc 前景，对比柔和 */
+  --card: hsl(120 3% 15%);                 /* #252526 侧栏/面板底 */
+  --card-foreground: hsl(0 0% 80%);
+  --popover: hsl(120 3% 15%);
+  --popover-foreground: hsl(0 0% 80%);
+  --primary: hsl(206 80% 33%);             /* #0e639c VS Code 蓝按钮 */
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(0 0% 18%);              /* #2d2d30 */
+  --secondary-foreground: hsl(0 0% 85%);
+  --muted: hsl(0 0% 17%);
+  --muted-foreground: hsl(0 0% 52%);       /* #858585 */
+  --accent: hsl(0 0% 20%);                 /* #333333 悬停/选中 */
+  --accent-foreground: hsl(207 82% 68%);   /* #4fc1ff 链接蓝 */
+  --info: hsl(206 100% 40%);               /* #007acc */
+  --info-foreground: hsl(0 0% 100%);
+  --destructive: hsl(0 68% 62%);           /* #f14c4c */
   --destructive-foreground: hsl(0 0% 100%);
-  --success: hsl(115 29% 55%);             /* #57ab5a */
-  --success-foreground: hsl(213 14% 10%);
-  --warning: hsl(40 65% 55%);              /* #c69026 */
-  --warning-foreground: hsl(213 14% 10%);
-  --border: hsl(213 12% 27%);              /* #3d444d */
-  --input: hsl(213 12% 27%);
-  --ring: hsl(20 88% 58%);
+  --success: hsl(109 53% 68%);             /* #89d185 */
+  --success-foreground: hsl(0 0% 10%);
+  --warning: hsl(45 100% 44%);             /* #cca700 */
+  --warning-foreground: hsl(0 0% 10%);
+  --border: hsl(0 0% 24%);                 /* #3c3c3c */
+  --input: hsl(0 0% 24%);
+  --ring: hsl(206 100% 44%);               /* #007fd4 焦点环 */
   --chart-1: hsl(24 90% 55%);
   --chart-2: hsl(54 75% 55%);
   --chart-3: hsl(84 65% 50%);
@@ -47,20 +47,20 @@
   --destructive-border: hsl(from hsl(2 84% 62%) h s calc(l + var(--opaque-button-border-intensity)));
   --accent-border: hsl(from hsl(220 14% 96%) h s calc(l + var(--opaque-button-border-intensity)));
   --muted-border: hsl(from hsl(220 14% 96%) h s calc(l + var(--opaque-button-border-intensity)));
-  --font-sans: 'IBM Plex Mono', 'MiSans', -apple-system, 'Segoe UI', 'Microsoft Yahei', sans-serif;
+  --font-sans: 'MiSans', -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft Yahei', sans-serif;
   --font-serif:
     'Geist', 'Geist Fallback', ui-serif, Georgia, Cambria, 'Times New Roman',
     Times, serif;
   --font-mono: 'Consolas', 'Cascadia Mono', 'JetBrains Mono', 'Courier New', monospace;
-  /* 侧边栏：比主体更深一档的 inset 层（GitHub 侧栏手法） */
-  --sidebar: hsl(213 14% 12%);
-  --sidebar-foreground: hsl(210 20% 68%);
-  --sidebar-primary: hsl(20 88% 58%);
-  --sidebar-primary-foreground: hsl(213 14% 10%);
-  --sidebar-accent: hsl(213 12% 19%);
-  --sidebar-accent-foreground: hsl(210 24% 78%);
-  --sidebar-border: hsl(213 12% 24%);
-  --sidebar-ring: hsl(20 88% 58%);
+  /* 侧边栏：VS Code 资源管理器风格 */
+  --sidebar: hsl(120 3% 15%);              /* #252526 */
+  --sidebar-foreground: hsl(0 0% 76%);
+  --sidebar-primary: hsl(206 80% 33%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(0 0% 22%);         /* 选中/悬停 #37373d 相近 */
+  --sidebar-accent-foreground: hsl(0 0% 95%);
+  --sidebar-border: hsl(0 0% 24%);
+  --sidebar-ring: hsl(206 100% 44%);
   --radius: 0.5rem;
   --shadow-x: 0px;
   --shadow-y: 2px;
@@ -126,7 +126,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* 拉丁字符走 IBM Plex Mono（终端质感），中文字符 Plex Mono 不覆盖 → 落到 MiSans */
-  --font-sans: 'IBM Plex Mono', 'MiSans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft Yahei', sans-serif;
+  --font-sans: 'MiSans', -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft Yahei', sans-serif;
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
 

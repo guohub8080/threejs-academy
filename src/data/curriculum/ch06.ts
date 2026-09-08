@@ -674,7 +674,7 @@ ch06-demo-blending-mode
 
 \`\`\`js
 current += (target - current) * 0.03
-\`\`\`
+\`\`\`text
 
 鼠标一动，星云不会瞬间转到目标角度，而是每帧追上 3% 的差距 —— 这就是所有"跟手感"的底层公式。
 
@@ -691,7 +691,7 @@ Scene + PerspectiveCamera + Renderer，背景设成比默认更深的 \`0x050810
 \`\`\`js
 const theta = Math.random() * Math.PI * 2
 const phi = Math.acos(2 * Math.random() - 1)  // 关键！
-\`\`\`
+\`\`\`text
 
 如果 \`phi\` 直接用 \`Math.random() * Math.PI\`，粒子会在两极堆积（因为纬度圆周长不同）。先在 [-1,1] 均匀取余弦值再反算角度，才是真正的球面均匀分布。
 
@@ -804,7 +804,7 @@ ch06-demo-instanced-grid
 \`\`\`js
 function mulberry32(a) { return function () { /* ... */ } }
 const rnd = mulberry32(42)
-\`\`\`
+\`\`\`text
 
 同一颗种子产生同一串随机数 —— 这样切换渲染方式时**方块布局完全一致**，对比才公平。这也是程序化生成的通用技巧（下一节会大量使用）。
 
@@ -820,7 +820,7 @@ const dummy = new THREE.Object3D()
 dummy.position.set(...); dummy.scale.set(...)
 dummy.updateMatrix()
 im.setMatrixAt(i, dummy.matrix)
-\`\`\`
+\`\`\`text
 
 借一个 \`Object3D\` 计算矩阵再写入实例矩阵 —— 这是官方推荐的写法，比手写 Matrix4.compose 直观。
 

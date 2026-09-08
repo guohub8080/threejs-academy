@@ -1,11 +1,11 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { debounce } from 'es-toolkit';
 import { Eye, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import CodeEditor from '@/components/CodeEditor';
 import type { IParamDef } from '@/data/curriculum';
-import { useAtomValue, useSetAtom } from 'jotai';
-import { previewAtom, activePreviewKeyAtom } from '@/components/previewStore';
+import { activePreviewKeyAtom, setPreviewAtom } from '@/components/previewStore';
 import { withParamsHeader } from '@/lib/params-header';
 import { cn } from '@/lib/utils';
 
@@ -23,7 +23,8 @@ export interface ILiveDemoProps {
 
 /**
  * 正文里的可编辑代码块：编辑在原地，点「预览」把当前代码送到右栏画布运行。
- * 讲到哪里，代码块出现在哪里；右栏永远只有一个预览。
+ * 「预览中」高亮由右栏状态（jotai 原子）派生——右栏装的是谁，谁的按钮才亮，
+ * 按钮状态与右栏内容永远一致。
  */
 export default function LiveDemo({
   code,
@@ -36,7 +37,7 @@ export default function LiveDemo({
   // 参数以「注释 + 常量」形式写进代码开头，编辑即生效
   const initialCode = useMemo(() => withParamsHeader(code, params), [code, params]);
   const [userCode, setUserCode] = useState(initialCode);
-  const setPreview = useSetAtom(previewAtom);
+  const setPreview = useSetAtom(setPreviewAtom);
   const activeKey = useAtomValue(activePreviewKeyAtom);
   const active = activeKey === demoKey;
 
@@ -45,15 +46,23 @@ export default function LiveDemo({
   }, []);
 
   const handleReset = useCallback(() => {
+    // 重置 = 恢复初始代码；若本块正在预览，同步刷新右栏
     setUserCode(initialCode);
-  }, [initialCode]);
+    if (activeKey === demoKey) {
+      lastSentRef.current = initialCode;
+      setPreview({ key: demoKey, code: initialCode, params, title });
+    }
+  }, [initialCode, activeKey, demoKey, setPreview, params, title]);
 
+  // 手动点击预览：立即写入右栏（右栏状态一变，本按钮随即变「预览中」）
+  const lastSentRef = useRef<string | null>(null);
   const handlePreview = useCallback(() => {
+    lastSentRef.current = userCode;
+    debouncedPushRef.current.cancel(); // 取消挂起的自动推送，避免过期覆盖
     setPreview({ key: demoKey, code: userCode, params, title });
   }, [setPreview, demoKey, userCode, params, title]);
 
-  // 正在预览中的代码块：编辑后防抖自动更新右栏（未激活的块仍需手动点「预览」）
-  const lastSentRef = useRef<string | null>(null);
+  // 激活状态下编辑：800ms 防抖自动更新右栏（未激活的块必须手动点「预览」）
   const debouncedPushRef = useRef(
     debounce((nextCode: string) => {
       lastSentRef.current = nextCode;
@@ -61,17 +70,21 @@ export default function LiveDemo({
     }, 800),
   );
   useEffect(() => {
-    if (!active) return;
-    if (lastSentRef.current === userCode) return; // 未变化不重推，避免闪烁
+    // 失活时取消挂起的推送，杜绝过期定时器把右栏翻回旧块
+    if (activeKey !== demoKey) {
+      debouncedPushRef.current.cancel();
+      return;
+    }
+    if (lastSentRef.current === userCode) return; // 未变化不重推
     debouncedPushRef.current(userCode);
-  }, [active, userCode]);
+  }, [activeKey, demoKey, userCode]);
 
   return (
     <div
       className={cn(
         'not-prose my-6 overflow-hidden rounded-md border bg-card/40',
         variant === 'hero' ? 'h-[460px]' : 'h-[380px]',
-        active ? 'border-primary/50 shadow-[0_0_0_1px_hsl(24_90%_55%/0.3)]' : 'border-border/60',
+        active ? 'border-primary/50 shadow-[0_0_0_1px_hsl(206_100%_40%/0.3)]' : 'border-border/60',
         className,
       )}
     >
@@ -81,7 +94,7 @@ export default function LiveDemo({
           <span
             className={cn(
               'h-1.5 w-1.5 shrink-0 rounded-full transition-colors',
-              active ? 'bg-primary shadow-[0_0_6px_hsl(24_90%_55%/0.8)]' : 'bg-muted-foreground/30',
+              active ? 'bg-info shadow-[0_0_6px_hsl(206_100%_40%/0.8)]' : 'bg-muted-foreground/30',
             )}
             title={active ? '正在右栏预览' : '未在预览'}
           />

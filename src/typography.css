@@ -1,41 +1,46 @@
 @plugin "@tailwindcss/typography";
 
 @utility prose {
-  --tw-prose-body: var(--foreground);
-  --tw-prose-headings: var(--foreground);
-  --tw-prose-lead: var(--muted-foreground);
-  --tw-prose-links: var(--primary);
-  --tw-prose-bold: var(--foreground);
-  --tw-prose-counters: var(--muted-foreground);
-  --tw-prose-bullets: var(--primary);
-  --tw-prose-hr: var(--border);
-  --tw-prose-quotes: var(--foreground);
-  --tw-prose-quote-borders: var(--border);
-  --tw-prose-captions: var(--muted-foreground);
-  --tw-prose-kbd: var(--foreground);
-  --tw-prose-kbd-shadows: --alpha(var(--foreground) / 90%);
-  --tw-prose-code: var(--foreground);
-  --tw-prose-pre-code: var(--accent-foreground);
-  --tw-prose-pre-bg: var(--accent);
-  --tw-prose-th-borders: var(--border);
-  --tw-prose-td-borders: var(--border);
+  /* 文档站级暗色排版（对标 Stripe Docs / MDN Dark 的层级体系）
+     层级靠亮度差 + 字重，不靠彩色：
+     标题 #f0f0f0（近白）> 正文 #d4d4d4 > 次要 #9a9a9a */
+  --tw-prose-body: #d4d4d4;
+  --tw-prose-headings: #f0f0f0;
+  --tw-prose-lead: #9a9a9a;
+  --tw-prose-links: #4fc1ff;
+  --tw-prose-bold: #f0f0f0;
+  --tw-prose-counters: #9a9a9a;
+  --tw-prose-bullets: #6e6e6e;
+  --tw-prose-hr: #3c3c3c;
+  --tw-prose-quotes: #b8b8b8;
+  --tw-prose-quote-borders: #555555;
+  --tw-prose-captions: #9a9a9a;
+  --tw-prose-kbd: #d4d4d4;
+  --tw-prose-kbd-shadows: --alpha(#000000 / 40%);
+  /* 行内代码：GitHub 暗色风格——深底 + 灰字 + 无彩色 */
+  --tw-prose-code: #e3e3e3;
+  /* 代码块：Xcode Dark（全站唯一深黑底，编辑器观感） */
+  --tw-prose-pre-code: #dadae0;
+  --tw-prose-pre-bg: #1f1f24;
+  --tw-prose-th-borders: #3c3c3c;
+  --tw-prose-td-borders: #3c3c3c;
 
-  --tw-prose-invert-body: var(--foreground);
-  --tw-prose-invert-headings: var(--foreground);
-  --tw-prose-invert-lead: var(--muted-foreground);
-  --tw-prose-invert-links: var(--primary);
-  --tw-prose-invert-bold: var(--foreground);
-  --tw-prose-invert-counters: var(--muted-foreground);
-  --tw-prose-invert-bullets: var(--primary);
-  --tw-prose-invert-hr: var(--border);
-  --tw-prose-invert-quotes: var(--foreground);
-  --tw-prose-invert-quote-borders: var(--border);
-  --tw-prose-invert-captions: var(--muted-foreground);
-  --tw-prose-invert-kbd: var(--foreground);
-  --tw-prose-invert-kbd-shadows: --alpha(var(--foreground) / 90%);
-  --tw-prose-invert-code: var(--foreground);
-  --tw-prose-invert-pre-code: var(--accent-foreground);
-  --tw-prose-invert-pre-bg: var(--accent);
-  --tw-prose-invert-th-borders: var(--border);
-  --tw-prose-invert-td-borders: var(--border);
+  --tw-prose-invert-body: #d4d4d4;
+  --tw-prose-invert-headings: #f0f0f0;
+  --tw-prose-invert-lead: #9a9a9a;
+  --tw-prose-invert-links: #4fc1ff;
+  --tw-prose-invert-bold: #f0f0f0;
+  --tw-prose-invert-counters: #9a9a9a;
+  --tw-prose-invert-bullets: #6e6e6e;
+  --tw-prose-invert-hr: #3c3c3c;
+  --tw-prose-invert-quotes: #b8b8b8;
+  --tw-prose-invert-quote-borders: #555555;
+  --tw-prose-invert-captions: #9a9a9a;
+  --tw-prose-invert-kbd: #d4d4d4;
+  --tw-prose-invert-kbd-shadows: --alpha(#000000 / 40%);
+  --tw-prose-invert-code: #e3e3e3;
+  --tw-prose-invert-pre-code: #dadae0;
+  --tw-prose-invert-pre-bg: #1f1f24;
+  --tw-prose-invert-th-borders: #3c3c3c;
+  --tw-prose-invert-td-borders: #3c3c3c;
 }

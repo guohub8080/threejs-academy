@@ -3,8 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
-  Circle,
   Clock,
   Flame,
   BookOpen,
@@ -17,16 +15,14 @@ import {
   getNextSection,
   getPrevSection,
 } from '@/data/curriculum';
-import { useProgress } from '@/hooks/useProgress';
 import ThreeIframeDemo from '@/components/ThreeIframeDemo';
 import LiveDemo from '@/components/LiveDemo';
 import MarkdownContent from '@/components/MarkdownContent';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
-import { previewAtom } from '@/components/previewStore';
+import { previewAtom, setPreviewAtom } from '@/components/previewStore';
 import { withParamsHeader } from '@/lib/params-header';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 const DIFFICULTY_LABEL: Record<number, string> = {
@@ -36,15 +32,14 @@ const DIFFICULTY_LABEL: Record<number, string> = {
 };
 
 const DIFFICULTY_COLOR: Record<number, string> = {
-  1: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  2: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-  3: 'bg-red-500/10 text-red-400 border-red-500/20',
+  1: 'bg-success/10 text-success border-success/20',
+  2: 'bg-warning/10 text-warning border-warning/20',
+  3: 'bg-destructive/10 text-destructive border-destructive/20',
 };
 
 export default function LessonPage() {
   const { chapterId, sectionId } = useParams<{ chapterId: string; sectionId: string }>();
   const navigate = useNavigate();
-  const { isCompleted, toggleCompleted, markVisited } = useProgress();
 
   const result = useMemo(() => {
     if (!sectionId) return null;
@@ -56,11 +51,7 @@ export default function LessonPage() {
 
   // 右栏预览状态（jotai 全局原子）：默认装载本节主演示
   const preview = useAtomValue(previewAtom);
-  const setPreview = useSetAtom(previewAtom);
-
-  useEffect(() => {
-    if (sectionId) markVisited(sectionId);
-  }, [sectionId, markVisited]);
+  const setPreview = useSetAtom(setPreviewAtom);
 
   // 切节时重置预览为主演示（带参数头）
   useEffect(() => {
@@ -73,13 +64,6 @@ export default function LessonPage() {
       });
     }
   }, [section?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const handleToggleCompleted = () => {
-    if (!section) return;
-    toggleCompleted(section.id);
-    const done = !isCompleted(section.id);
-    toast.success(done ? '🎉 已标记为完成' : '已取消完成标记');
-  };
 
   const next = section ? getNextSection(section.id) : null;
   const prev = section ? getPrevSection(section.id) : null;
@@ -107,8 +91,6 @@ export default function LessonPage() {
     );
   }
 
-  const completed = isCompleted(section.id);
-
   // 宽屏：左右可拖拽分栏；窄屏：上下堆叠
   const isWide = useMediaQuery('(min-width: 1024px)');
 
@@ -118,7 +100,7 @@ export default function LessonPage() {
         <BookOpen className="h-3.5 w-3.5" />
         <span>{chapter.title}</span>
       </div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{section.title}</h1>
+            <h1 className="text-[1.55rem] font-semibold tracking-tight md:text-[1.75rem]">{section.title}</h1>
 
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
               <Badge variant="outline" className={cn(DIFFICULTY_COLOR[section.difficulty])}>
@@ -129,24 +111,6 @@ export default function LessonPage() {
                 <Clock className="mr-1 h-3 w-3" />
                 约 {section.estimatedMinutes} 分钟
               </Badge>
-              <Button
-                variant={completed ? 'default' : 'outline'}
-                size="sm"
-                onClick={handleToggleCompleted}
-                className="gap-1.5"
-              >
-                {completed ? (
-                  <>
-                    <CheckCircle2 className="h-4 w-4" />
-                    已完成
-                  </>
-                ) : (
-                  <>
-                    <Circle className="h-4 w-4" />
-                    标记完成
-                  </>
-                )}
-              </Button>
             </div>
 
             {/* 本节主演示代码块 */}
@@ -159,7 +123,7 @@ export default function LessonPage() {
               className="my-6"
             />
 
-            <div className="prose-headings:font-semibold prose-headings:text-foreground prose-p:text-foreground/90 prose-p:leading-relaxed prose-strong:text-primary prose-code:rounded prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:text-xs prose-code:text-amber-300 prose-code:before:content-none prose-code:after:content-none prose-pre:bg-[#161b22] prose-pre:text-slate-200 prose-pre-code:text-slate-200 prose-pre-code:font-mono prose-pre:border prose-pre:border-border/40 prose-blockquote:border-l-primary prose-blockquote:bg-primary/5 prose-blockquote:py-2 prose-blockquote:pr-3 prose-blockquote:text-foreground/80 prose-table:w-full prose-th:bg-muted/30 prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:text-xs prose-td:px-3 prose-td:py-2 prose-td:text-sm prose-ul:pl-5 prose-li:my-1">
+            <div className="prose-headings:font-semibold prose-headings:tracking-tight prose-p:leading-[1.85] prose-strong:font-semibold prose-strong:text-[#f0f0f0] prose-code:rounded prose-code:border prose-code:border-[#3c3c3c] prose-code:bg-[#2a2a2e] prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.85em] prose-code:text-[#e3e3e3] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none prose-pre:font-mono prose-pre:text-[13px] prose-pre:leading-[1.7] prose-pre:border prose-pre:border-[#3c3c3c] prose-blockquote:font-normal prose-blockquote:border-l-[#555] prose-blockquote:bg-transparent prose-blockquote:py-1 prose-blockquote:pr-3 prose-blockquote:text-[#b8b8b8] prose-blockquote:italic prose-blockquote:not-italic prose-table:text-sm prose-th:bg-[#252526] prose-th:px-3 prose-th:py-2 prose-th:font-semibold prose-th:text-[#e6e6e6] prose-td:px-3 prose-td:py-2 prose-td:border-[#333] prose-li:marker:text-[#6e6e6e] prose-hr:border-[#3c3c3c]">
               <MarkdownContent content={section.content} />
             </div>
 
@@ -188,6 +152,7 @@ export default function LessonPage() {
     <div className="flex h-full min-h-[360px] flex-col p-3">
       <ThreeIframeDemo
         code={preview?.code ?? ''}
+        title={preview?.title}
         params={preview?.params}
         className="h-full"
       />

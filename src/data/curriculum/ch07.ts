@@ -1191,7 +1191,7 @@ GLSL 中声明变量必须带上限定符，它决定了**数据从哪里来、�
 attribute vec3 position;   // attribute：每个顶点不同的数据（从 BufferGeometry 传入）
 uniform mat4 projectionMatrix; // uniform：所有顶点共享的数据（从 JS 传入）
 varying vec2 vUv;          // varying：从顶点着色器传给片元着色器，会被插值
-\`\`\`
+\`\`\`text
 
 逐个解释：
 
@@ -1220,7 +1220,7 @@ vec2 rg = color.rg;     // 任意组合，甚至 color.gr
 float sum = color.r + color.g + color.b;
 vec3 p = vec3(1.0);
 // p 现在是 (1.0, 1.0, 1.0) —— 单值构造会填满所有分量
-\`\`\`
+\`\`\`text
 
 常用内置函数（GPU 有硬件级加速，放心用）：
 
@@ -1255,7 +1255,7 @@ void main() {
 void main() {
   gl_FragColor = vec4(1.0, 0.5, 0.2, 1.0);
 }
-\`\`\`
+\`\`\`text
 
 注意 \`gl_Position\` 是 \`vec4\` —— 第四个分量 w 用于透视除法，通常写 1.0。而 \`uv\` 的 (0,0) 在左下角，(1,1) 在右上角。
 
@@ -1307,7 +1307,7 @@ float wave1 = sin(pos.x * uWaveFreq + uTime * uWaveSpeed) * uWaveHeight;
 float wave2 = sin(pos.y * uWaveFreq * 0.8 + uTime * uWaveSpeed * 0.7) * uWaveHeight * 0.5;
 pos.z += wave1 + wave2;                 // 位移发生在 z 轴（平面的法线方向）
 vElevation = (wave1 + wave2) / (uWaveHeight * 1.5) * 0.5 + 0.5; // 归一化到 0~1
-\`\`\`
+\`\`\`text
 
 两个要点：\`sin(x * freq + time * speed)\` 是所有波动效果的基本型 —— 频率控制密集程度，速度控制流动快慢；\`vElevation\` 把高度压缩到 0~1，作为 varying 传下去，片元着色器直接用它决定颜色明暗。
 
@@ -1370,7 +1370,7 @@ vElevation = (wave1 + wave2) / (uWaveHeight * 1.5) * 0.5 + 0.5; // 归一化到 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
-\`\`\`
+\`\`\`text
 
 这行是 shader 世界最著名的"祖传代码"，逐个拆解：
 
@@ -1395,7 +1395,7 @@ float noise(vec2 p) {
   float d = hash(i + vec2(1.0, 1.0));   // 右上角
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); // x 方向插值后再 y 方向插值
 }
-\`\`\`
+\`\`\`text
 
 第 4 行 \`f = f * f * (3.0 - 2.0 * f)\` 是 smoothstep 公式：如果直接线性插值，格子在整数边界处会出现明显"折痕"；这个三次多项式让过渡在两端"放缓"，整张图就平滑了。
 
@@ -1422,7 +1422,7 @@ float fbm(vec2 p) {
   }
   return value;
 }
-\`\`\`
+\`\`\`text
 
 数学表达：\`fbm(p) = noise(p) + 0.5 * noise(2p) + 0.25 * noise(4p) + ...\`。每一层称为一个"八度（octave）"，层数越多细节越丰富，但耗时也线性增加。
 
@@ -1459,7 +1459,7 @@ void main() {
   vUv = uv;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
-\`\`\`
+\`\`\`text
 
 只干一件事：把 uv 传给片元着色器。全屏特效的所有计算都在片元着色器。
 
@@ -1519,7 +1519,7 @@ float smoothstep(float edge0, float edge1, float x) {
   float t = clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0);
   return t * t * (3.0 - 2.0 * t);
 }
-\`\`\`
+\`\`\`text
 
 它输出一个 0~1 的平滑开关：x 远小于 edge0 时为 0，远大于 edge1 时为 1，中间平滑过渡。**所有"软边形状"都是用它做的**。示例中的火苗轮廓：
 
@@ -1528,7 +1528,7 @@ float width = 0.35 + y * 0.15; // 火焰宽度随高度略变
 float shape = 1.0 - smoothstep(width * (1.0 - y * 0.3),
                                width * (1.0 - y * 0.3) + 0.02,
                                abs(uv.x - 0.5));
-\`\`\`
+\`\`\`text
 
 \`abs(uv.x - 0.5)\` 是"到中轴线的水平距离"；smoothstep 判断它是否超出半宽；\`1.0 - ...\` 反转成"在轮廓内为 1，轮廓外为 0"。edge1 和 edge0 只差 0.02，所以边缘非常锐利 —— 想要更"糊"的火焰就调大这个差值。
 
@@ -1547,7 +1547,7 @@ float n1 = fbm(vec2(uv.x * 3.0, y * 4.0 + t * 0.8));  // 低频噪声：大幅�
 float n2 = fbm(vec2(uv.x * 6.0 - t * 0.5, y * 6.0 + t * 1.2)); // 高频噪声：细碎抖动
 float noiseVal = (n1 + n2 * 0.5) * uNoiseAmp;
 float alpha = shape * smoothstep(1.0, 0.2, y / uHeight) * (0.6 + noiseVal);
-\`\`\`
+\`\`\`text
 
 注意三个细节：
 
@@ -1567,7 +1567,7 @@ if (y < 0.25) {
 } else {
   col = mix(vec3(0.9, 0.2, 0.05), vec3(0.5, 0.05, 0.0), (y - 0.6) / 0.4); // 橙红 → 暗红
 }
-\`\`\`
+\`\`\`text
 
 想换成"魔法蓝火"？把这三组颜色换成蓝白→青→深蓝即可 —— 结构不变，只换色板。
 
@@ -1656,7 +1656,7 @@ if (y < 0.25) {
 float sdSphere(vec3 p, float r) {
   return length(p) - r;  // 到球心距离减半径
 }
-\`\`\`
+\`\`\`text
 
 - 返回 0.7：p 在物体外 0.7 米处
 - 返回 0：p 恰好在表面上
@@ -1680,7 +1680,7 @@ for (int i = 0; i < 80; i++) {       // 最多 80 步（必须有限！）
   if (t > 10.0) break;               // 走太远 → 放弃（背景色）
   t += d;                            // 关键：直接前进"安全距离"
 }
-\`\`\`
+\`\`\`text
 
 为什么可以放心前进 d？因为 SDF 保证：**以 p 为球心、d 为半径的球体内绝对没有表面**（这是"距离场"的数学定义）。这叫 sphere tracing，比盲目小步前进快几个数量级。
 
@@ -1692,7 +1692,7 @@ for (int i = 0; i < 80; i++) {       // 最多 80 步（必须有限！）
 float opUnion(float a, float b)    { return min(a, b); }        // 并集
 float opIntersect(float a, float b){ return max(a, b); }        // 交集
 float opSubtract(float a, float b) { return max(a, -b); }       // a 减 b（挖洞）
-\`\`\`
+\`\`\`text
 
 直觉：两个物体的距离场，取 min 就是"离谁近算谁" —— 恰好是并集的表面。而**平滑混合**只需要把 min 换成多项式 smin：
 
@@ -1701,7 +1701,7 @@ float smin(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
   return mix(b, a, h) - k * h * (1.0 - h); // k 越大融合越"糊"
 }
-\`\`\`
+\`\`\`text
 
 k=0 时退化为普通 min（硬边）；k=0.4 时两个球像液体一样"长"在一起。 metaball（橡皮泥融合效果）就是这么来的。
 
@@ -1724,7 +1724,7 @@ vec3 calcNormal(vec3 p) {
     sceneSDF(p + vec3(0, 0, e)) - sceneSDF(p - vec3(0, 0, e))  // z 方向偏导
   ));
 }
-\`\`\`
+\`\`\`text
 
 本质是数值求偏导（中心差分法）。每个像素要额外调用 6 次 sceneSDF —— 这也是 raymarching 贵的原因之一。
 
@@ -1736,7 +1736,7 @@ vec3 calcNormal(vec3 p) {
 float diff = max(dot(normal, lightDir), 0.0);            // 漫反射
 float fres = pow(1.0 - max(dot(normal, -rd), 0.0), 2.0); // 菲涅尔（掠射角更亮）
 float spec = pow(max(dot(normal, halfDir), 0.0), 32.0);  // 高光
-\`\`\`
+\`\`\`text
 
 \`fres\` 那行值得记：视线越掠过表面（dot 趋近 0），边缘光越强 —— 能量护盾、卡通描边都靠它。
 
@@ -1818,7 +1818,7 @@ uniform float uTime;
 void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
-\`\`\`
+\`\`\`text
 
 Three.js 实际送去编译的代码大致是：
 
@@ -1837,7 +1837,7 @@ uniform float uTime;                 // ← 你写的
 void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
-\`\`\`
+\`\`\`text
 
 下面是一个能跑起来的最小 RawShaderMaterial：所有内置声明全部手写。★ 试着删掉其中任何一行声明（比如 \`projectionMatrix\`）再运行 —— 画面立刻消失，这就是"Raw"的代价与自由：
 
@@ -1868,7 +1868,7 @@ ch07-demo-raw-minimal
 \`\`\`glsl
 vNormalW = normalize(mat3(modelMatrix) * normal); // 粗略做法（均匀缩放时 OK）
 vNormal = normalize(normalMatrix * normal);        // 严格做法
-\`\`\`
+\`\`\`text
 
 ## 三、代码逐段讲解（对照主演示）
 
@@ -1882,7 +1882,7 @@ attribute vec3 position;        // 手动声明
 attribute vec2 uv;              // 手动声明
 uniform mat4 projectionMatrix;  // 手动声明
 uniform mat4 modelViewMatrix;   // 手动声明
-\`\`\`
+\`\`\`text
 
 以及片元着色器第一行的 \`precision highp float;\` —— **RawShaderMaterial 的片元着色器不写精度声明，在多数移动端浏览器上直接编译失败**，这是最高频的翻车点。
 
@@ -1940,7 +1940,7 @@ uniform mat4 modelViewMatrix;   // 手动声明
 
 \`\`\`glsl
 pos.z += sin(pos.x * uFreq + uTime * uSpeed) * uAmp;
-\`\`\`
+\`\`\`text
 
 拆开这个公式：
 
@@ -1957,7 +1957,7 @@ pos.z += sin(pos.x * uFreq + uTime * uSpeed) * uAmp;
 float factor = smoothstep(-1.5, 1.5, p.x); // 左边 0，上方 1，中间平滑过渡
 float wave = sin(phase) * uAmp * factor;
 p.z += wave;
-\`\`\`
+\`\`\`text
 
 \`p.x = -1.5\`（旗杆处）factor=0，完全不动；越往右 factor 越接近 1，波动越大 —— 一面"被风吹动的旗"就出来了。同样的技巧可用于：只有顶端摇摆的草（固定根部）、只有边缘起伏的水面（岸边平静）。
 
@@ -1973,7 +1973,7 @@ p.z += wave;
 float dzdx = cos(phase) * uAmp * factor * uFreq; // sin 的导数是 cos
 vec3 n = normalize(vec3(-dzdx, 0.0, 1.0));       // 弯曲表面的近似法线
 vNormalW = normalize(mat3(modelMatrix) * n);      // 转到世界空间给片元用
-\`\`\`
+\`\`\`text
 
 直觉：波峰处导数为 0、法线朝 +z；斜坡处导数大、法线向"下坡的反方向"倾斜。注意 \`vec3(-dzdx, 0, 1)\` 里的负号 —— 坡朝右上方走，法线朝左倾。
 
@@ -1991,7 +1991,7 @@ vWave = wave / (uAmp + 0.0001);   // 归一化到 -1~1，加小量防除零
 float diff = max(dot(normalize(vNormalW), lightDir), 0.0);
 vec3 col = base * (0.35 + diff * 0.75);
 col += vWave * 0.15;  // 波峰微亮、波谷微暗
-\`\`\`
+\`\`\`text
 
 分母加 \`0.0001\` 是 shader 里防除零的惯用小技巧（uAmp 可被参数调到 0）。
 
@@ -2081,7 +2081,7 @@ ch07-demo-vertex-resolution
 // N：表面法线，V：指向相机的方向（都归一化）
 float fres = pow(1.0 - max(dot(N, V), 0.0), k);
 gl_FragColor = vec4(baseColor + fres * glowColor, 1.0);
-\`\`\`
+\`\`\`text
 
 原理：正对着看一个球时，视线与法线几乎平行，\`dot(N,V) ≈ 1\`，\`1 - dot ≈ 0\`，中心不发光；而球边缘处视线几乎"掠过"表面，\`dot ≈ 0\`，\`1 - dot ≈ 1\`，边缘最亮。\`pow(..., k)\` 中的指数 k 控制亮带宽窄：k=1 是一大片柔和渐变，k=5 是一条锐利的轮廓光。7.4 节 raymarching 里你已经见过一次菲涅尔 —— 它是"边缘光"的万能公式。
 
@@ -2095,12 +2095,12 @@ ch07-demo-fresnel-sphere
 
 前两种手法只对"提前安排好的发光体"有效；而真 Bloom 是**对整幅画面**做处理 —— 任何亮过阈值的东西（爆炸、镜面反射、天空）都会自动晕开：
 
-\`\`\`
+\`\`\`text
 原画面 ──→ [1] 亮部提取 ──→ [2] 高斯模糊 ──→ [3] 叠加回原画面
             (阈值截断)      (多 pass 降采样)   (加法混合)
                  ↑                                    │
                  └──── 只留"够亮"的像素 ←──────────────┘
-\`\`\`
+\`\`\`text
 
 第一步**亮部提取**（简化 GLSL，逐行讲解）：
 
@@ -2115,7 +2115,7 @@ void main() {
   float w = smoothstep(uThreshold, uThreshold + 0.1, lum);
   gl_FragColor = vec4(col * w, 1.0);
 }
-\`\`\`
+\`\`\`text
 
 第二步**高斯模糊**：对提取结果做多次"横向模糊 → 纵向模糊"的 pass，并且每次把渲染目标分辨率减半（降采样）—— 半分辨率模糊一次等于全分辨率模糊两次的观感，这就是 Bloom 性能优化的核心。第三步把模糊结果以加法混合叠回原画面。Three.js 中 \`UnrealBloomPass\`（EffectComposer 生态）封装好了这三步，第八章会直接使用；理解了这三步，调参时你就知道每个参数在动哪一环。
 

@@ -21,19 +21,32 @@ function MarkdownContentBase({ content, className }: MarkdownContentProps) {
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          // ```demo 块不包 <pre> 外壳（避免卡片套一层 prose 代码盒形成嵌套）
+          // ```demo / ```text 块不包 <pre> 外壳（避免套一层 prose 代码盒）
           pre(props) {
             const child = Array.isArray(props.children)
               ? props.children[0]
               : props.children;
             const cls = (child as { props?: { className?: string } })?.props?.className || '';
-            if (String(cls).includes('language-demo')) {
+            if (String(cls).includes('language-demo') || String(cls).includes('language-text')) {
               return <>{props.children}</>;
             }
             return <pre {...props}>{props.children}</pre>;
           },
           code(props) {
             const { children, className: cls } = props;
+            // ```text 代码块（图示/矩阵/伪代码）：无语言高亮，用轻量样式而非代码块观感
+            if (cls?.includes('language-text')) {
+              return (
+                <code
+                  className={cn(
+                    'block font-mono text-[13px] leading-[1.75] text-[#c9d1d9]',
+                    'bg-transparent px-1',
+                  )}
+                >
+                  {children}
+                </code>
+              );
+            }
             // ```demo 代码块：内容是 demo 注册表 id
             if (cls?.includes('language-demo')) {
               const id = String(children).trim();

@@ -1600,7 +1600,7 @@ Lambert 漫反射的原始公式是 \`diff = dot(N, L)\`，结果在 -1 到 1 �
 \`\`\`glsl
 float diff = max(dot(N, L), 0.0);   // 0~1 连续
 float toonDiff = floor(diff * uSteps) / uSteps;  // 量化成 uSteps 级
-\`\`\`
+\`\`\`text
 
 逐行拆解：
 
@@ -1629,7 +1629,7 @@ ch09-demo-toon-steps
 \`\`\`glsl
 float spec = pow(max(dot(N, H), 0.0), 32.0 * uSpecSize);
 float toonSpec = step(0.5, spec);
-\`\`\`
+\`\`\`text
 
 \`step(edge, x)\` 是 GLSL 里最常用的"开关"：x >= edge 返回 1，否则返回 0。把连续的高光强度一刀切成"有/无"，高光就从一团光晕变成了一块亮斑——动画师画高光从来都是一笔白，不是渐变。
 
@@ -1638,7 +1638,7 @@ float toonSpec = step(0.5, spec);
 \`\`\`glsl
 float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
 float toonRim = step(0.5, rim);
-\`\`\`
+\`\`\`text
 
 \`dot(N, V)\` 在轮廓边缘趋近于 0，所以 \`1 - dot(N,V)\` 在边缘趋近于 1——这就是边缘光的信号源（9.5 节会展开讲菲涅尔公式）。这里同样用 step 把它二值化，得到一条清晰的轮廓亮带。
 
@@ -1656,7 +1656,7 @@ demo 用的背面外扩法，顶点着色器只有一行核心代码：
 
 \`\`\`glsl
 vec3 pos = position + normal * uOutlineWidth;
-\`\`\`
+\`\`\`text
 
 关键技巧是 \`side: THREE.BackSide\`——只渲染背面。想象一个球：正常我们看到正面（朝相机的那半），描边壳的背面是背对相机的那半。把背面沿法线往外推 uOutlineWidth 后，本体的正面恰好把描边壳的中间部分盖住，只露出边缘一圈——那就是轮廓线。
 
@@ -1746,7 +1746,7 @@ const size = 3.5
 const camera = new THREE.OrthographicCamera(-size, size, size, -size, 0.1, 100)
 camera.position.set(4, 4, 4)  // 对角线俯视
 camera.lookAt(0, 0.5, 0)
-\`\`\`
+\`\`\`text
 
 六个参数分别是 left / right / top / bottom / near / far，定义一个矩形视锥（其实是矩形棱柱）。注意 left-right 之差与 top-bottom 之差必须等于画布宽高比，否则画面被拉伸——demo 画布是正方形，所以四个值都是 ±size。
 
@@ -1771,7 +1771,7 @@ ch09-demo-ortho-vs-persp
 function makeFlatMat(hex) {
   return new THREE.MeshStandardMaterial({ color: hex, flatShading: true, roughness: 1, metalness: 0 })
 }
-\`\`\`
+\`\`\`text
 
 roughness: 1 关掉了镜面高光——卡通扁平风最忌讳出现"塑料高光"。
 
@@ -1794,7 +1794,7 @@ demo 的相机不会瞬间跳到目标角度，而是每帧靠近一点：
 
 \`\`\`js
 currentRot += (targetRot - currentRot) * 0.05
-\`\`\`
+\`\`\`text
 
 这是**指数缓动**（lerp smoothing）的最简形式，每帧前进剩余距离的 5%，先快后慢自然收尾。纪念碑谷所有镜头运动都有这种"阻尼感"，是高级感的重要来源。
 
@@ -1874,13 +1874,13 @@ Three.js 里只需一个开关：
 
 \`\`\`js
 new THREE.MeshStandardMaterial({ color: 0x88cc66, flatShading: true })
-\`\`\`
+\`\`\`text
 
 实现层面，flatShading 会让 three.js 在片元着色器里用 \`dFdx\` / \`dFdy\`（屏幕空间偏导）从位置实时计算面法线：
 
 \`\`\`glsl
 vec3 flatNormal = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
-\`\`\`
+\`\`\`text
 
 这也是为什么 flatShading 之后你甚至不需要重新计算顶点法线——法线是片元级"现场推导"的。
 
@@ -2001,13 +2001,13 @@ const rt = new THREE.WebGLRenderTarget(256, 256, {
   minFilter: THREE.NearestFilter,
   magFilter: THREE.NearestFilter,
 })
-\`\`\`
+\`\`\`text
 
 demo 的整条渲染管线是：
 
-\`\`\`
+\`\`\`text
 场景 ──渲染──▶ 低分辨率 RT ──后处理量化──▶ 全屏四边形 ──NEAREST 放大──▶ 屏幕
-\`\`\`
+\`\`\`text
 
 因为 RT 只有屏幕的 1/N 大小，放大上屏时每个 RT 纹素覆盖屏幕上一块 N×N 的方形区域——马赛克就来了。
 
@@ -2025,7 +2025,7 @@ ch09-demo-nearest-vs-linear
 vec3 quantize(vec3 col, float steps) {
   return floor(col * steps + 0.5) / steps;
 }
-\`\`\`
+\`\`\`text
 
 逐行理解：\`col * steps\` 把 0~1 映射到 0~steps；\`floor(x + 0.5)\` 是**四舍五入**取整（比纯 floor 少一个偏置）；再除回去。每个通道只剩 \`steps\` 个等级，总颜色数 = steps³。
 
@@ -2033,7 +2033,7 @@ demo 里还有一步换算：
 
 \`\`\`glsl
 float levels = ceil(pow(uPaletteSize, 1.0 / 3.0));
-\`\`\`
+\`\`\`text
 
 用户想要"16 色"，立方根开出来是 2.52，向上取整为 3，3³=27 色——略多于 16，因为均匀量化无法精确命中任意总数。想精确控制调色板需要 LUT（颜色查找表）或 k-means 聚类预先提取颜色，9.6 节会讲 LUT 思路。
 
@@ -2050,7 +2050,7 @@ demo 用双重循环生成地形，每列的高度来自一个"中心高四周�
 \`\`\`js
 const dist = Math.sqrt(dx * dx + dz * dz)
 const h = Math.max(1, Math.floor(n / 3 - dist * 0.4 + Math.sin(x * 0.8) * 0.6 + Math.cos(z * 0.6) * 0.6))
-\`\`\`
+\`\`\`text
 
 - \`n/3 - dist*0.4\`：径向衰减，中心高边缘低（岛形）。
 - \`sin/cos\` 扰动：让轮廓不那么圆，出现半岛和海湾。
@@ -2140,7 +2140,7 @@ const h = Math.max(1, Math.floor(n / 3 - dist * 0.4 + Math.sin(x * 0.8) * 0.6 + 
 
 \`\`\`glsl
 float fresnel = F0 + (1.0 - F0) * pow(1.0 - cosTheta, 5.0);
-\`\`\`
+\`\`\`text
 
 - \`cosTheta = dot(N, V)\`：法线与视线的夹角余弦。正对表面时接近 1，掠射（grazing angle，视线几乎平行于表面）时接近 0。
 - \`F0\`：正入射时的基础反射率（水约 0.02，金属 0.7~1.0）。
@@ -2150,7 +2150,7 @@ float fresnel = F0 + (1.0 - F0) * pow(1.0 - cosTheta, 5.0);
 
 \`\`\`glsl
 float fres = pow(1.0 - max(dot(N, V), 0.0), uPower);
-\`\`\`
+\`\`\`text
 
 \`uPower\` 取代了固定的 5 次幂：幂越大，光带越窄越锐；幂越小，光带越宽越柔。
 
@@ -2168,7 +2168,7 @@ float fres = pow(1.0 - max(dot(N, V), 0.0), uPower);
 \`\`\`glsl
 float smoothRim = uRimColor * fres * uRimStrength;           // 平滑版：连续渐变
 float toonRim   = uRimColor * step(uThreshold, fres) * uRimStrength; // 卡通版：硬切
-\`\`\`
+\`\`\`text
 
 \`step(uThreshold, fres)\` 把渐变的边缘光一刀切成"有 / 无"，与 9.1 节色阶化高光完全同构——卡通渲染的本质就是**把一切连续量离散化**。demo 里用 \`mix(smoothRim, cartoonRim, 0.5)\` 各取一半方便对比，实际项目按风格二选一即可。
 
@@ -2187,7 +2187,7 @@ ch09-demo-rim-steps
 \`\`\`glsl
 vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
 vViewDir = normalize(-mvPos.xyz);
-\`\`\`
+\`\`\`text
 
 \`mvPos\` 是**视图空间**（相机空间）位置，坐标原点就是相机——所以位置向量取负就是"从表面指向相机"的方向。注意 vNormal 也是用 \`normalMatrix * normal\` 变换到同一空间，两个向量必须在同一空间做点积，这是 shader 数学最常见的错误来源。
 
@@ -2263,16 +2263,16 @@ demo 特意放了三种曲率：
 
 所有画面级效果（调色、模糊、泛光、暗角）都共用同一骨架：
 
-\`\`\`
+\`\`\`text
 场景 ──▶ RenderTarget（纹理） ──▶ 全屏四边形（调色 shader）──▶ 屏幕
-\`\`\`
+\`\`\`text
 
 \`\`\`js
 renderer.setRenderTarget(rt)     // 接下来的渲染画到纹理上
 renderer.render(scene, camera)
 renderer.setRenderTarget(null)   // 切回屏幕
 renderer.render(ppScene, ppCamera) // 一个 PlaneGeometry(2,2) 铺满屏幕
-\`\`\`
+\`\`\`text
 
 关键认知：**一旦场景变成一张纹理，3D 就退化成了 2D 图像处理**——你可以用任何图像处理算法操作它，而不需要知道几何是什么。这就是后处理的威力。
 
@@ -2280,7 +2280,7 @@ renderer.render(ppScene, ppCamera) // 一个 PlaneGeometry(2,2) 铺满屏幕
 
 \`\`\`glsl
 col *= uExposure;
-\`\`\`
+\`\`\`text
 
 相机曝光是物理量：光圈/快门改变的是到达传感器的**光子数量**，所以是线性乘法。工程上常用"EV 值"（曝光补偿，单位：档），每 +1 档光量翻倍，所以 demo 里做了 \`Math.pow(2, ev)\) 换算——参数的 -1~1 对应 0.5x~2x。乘法简单但高光会溢出，最后要 clamp。
 
@@ -2288,7 +2288,7 @@ col *= uExposure;
 
 \`\`\`glsl
 col = (col - 0.5) * uContrast + 0.5;
-\`\`\`
+\`\`\`text
 
 以中灰 0.5 为支点缩放：对比度 >1 时，比 0.5 亮的更亮、暗的更暗（离开支点）；<1 时全体向 0.5 收拢（变灰）。支点选 0.5 是简化；专业管线会用场景的平均亮度或 18% 灰做 pivot，否则高光区域会被过度推亮。
 
@@ -2297,7 +2297,7 @@ col = (col - 0.5) * uContrast + 0.5;
 \`\`\`glsl
 float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
 col = mix(vec3(lum), col, uSaturation);
-\`\`\`
+\`\`\`text
 
 第一行是**亮度加权平均**：人眼对绿最敏感（71.5%）、红次之、蓝最弱，这三个系数来自 Rec. 709 标准（换 RGB 顺序就全错了）。把彩色与纯灰度插值：saturation=0 得到黑白照片，>1 则超越原色（颜色彼此远离，更艳）。
 
@@ -2314,7 +2314,7 @@ ch09-demo-saturation
 \`\`\`glsl
 col.r += uTempShift * 0.1;  // 加暖
 col.b -= uTempShift * 0.1;  // 减蓝
-\`\`\`
+\`\`\`text
 
 暖色 = 加红减蓝，冷色反之。真实色温变换是沿"黑体辐射轨迹"的非线性变换，这里用 R/B 对冲近似，参数操作足够。
 
@@ -2325,7 +2325,7 @@ vec3 shadowTint = vec3(0.6, 0.7, 1.0);    // 暗部偏冷蓝
 vec3 highlightTint = vec3(1.0, 0.85, 0.6); // 亮部偏暖橙
 vec3 toned = mix(col * shadowTint, col * highlightTint, clamp(col, 0.0, 1.0));
 col = mix(col, toned, uSplitToning);
-\`\`\`
+\`\`\`text
 
 用像素亮度做插值因子：暗像素吃到冷色调、亮像素吃到暖色调。经典的"橙青调"（Teal & Orange，肤色暖橙、阴影青蓝）就是它的成熟配方。
 
@@ -2340,7 +2340,7 @@ col = mix(col, toned, uSplitToning);
 
 \`\`\`glsl
 vec3 graded = texture2D(uLut, lutUv(col)).rgb; // 用原色当坐标查表
-\`\`\`
+\`\`\`text
 
 一次 3D 纹理采样（WebGL1 里用 2D 纹理模拟）代替所有公式，且美术能任意调（曲线、局部调色、HSL）——公式表达不了的都能存进表里。你现在应该能理解：**LUT 存的就是"输入颜色 → 输出颜色"的映射，是调色公式的预计算结果**。
 
@@ -2422,14 +2422,14 @@ function hash(x, z) {
   const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453
   return s - Math.floor(s)   // 映射到 0~1
 }
-\`\`\`
+\`\`\`text
 
 \`hash\` 是伪随机函数：输入整数格点，输出稳定的"随机"值（同输入同输出——这对重建一致性至关重要）。然后对格点之间的区域做双线性 + smoothstep 插值：
 
 \`\`\`js
 const u = xf * xf * (3 - 2 * xf)  // smoothstep 权重
 const v = zf * zf * (3 - 2 * zf)
-\`\`\`
+\`\`\`text
 
 为什么不用线性插值？线性插值的导数不连续，地形会出现肉眼可见的"菱形褶皱"。smoothstep（\`t²(3-2t)\`）在两端导数为 0，过渡自然。
 
@@ -2452,7 +2452,7 @@ function fbm(x, z, octaves) {
   }
   return sum / max  // 归一化 0~1
 }
-\`\`\`
+\`\`\`text
 
 每个"八度"（octave）是频率翻倍、振幅减半的一层噪声，叠加 4 层就同时拥有山的轮廓和地表的褶皱。噪声函数可以在 GLSL 里实现（顶点着色器位移，零 CPU 成本），demo 用 JS 版是为了让读者能单步调试。
 
@@ -2472,7 +2472,7 @@ for (let i = 0; i < pos.count; i++) {
   const h = (fbm(...) - 0.35) * mountainAmp
   pos.setY(i, h)
 }
-\`\`\`
+\`\`\`text
 
 三个要点：
 
@@ -2492,7 +2492,7 @@ else if (h < waterLevel + 1.1) tmp.copy(cGrass) // 草地
 else if (h < waterLevel + 1.7) tmp.copy(cRock)  // 岩石
 else tmp.copy(cSnow)                            // 积雪
 geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-\`\`\`
+\`\`\`text
 
 颜色带的高度参考真实地理：海平面附近是沙滩，往上草地、裸岩、雪线。**分带逻辑全部以 waterLevel 为基准**，所以水位参数变化时海岸线会真实地进退——沙滩始终跟着水走。
 
@@ -2500,7 +2500,7 @@ geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
 
 \`\`\`js
 const jitter = 1 + (hash(x * 3.7, z * 5.1) - 0.5) * 0.12
-\`\`\`
+\`\`\`text
 
 同一色带内每个顶点亮暗随机 ±6%。配合 flatShading，每个三角形取到的是三个顶点插值后的颜色——于是**同一个草地带里每个面都有细微色差**，这是低多边形地形"手工感"的关键。没有抖动的地形像塑料布，有抖动的像手绘。
 

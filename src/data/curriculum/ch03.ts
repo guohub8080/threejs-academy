@@ -691,9 +691,9 @@ export const ch03: IChapter = {
 
 而这一切最终都要落到一个公式上。1975 年裴祥文（Bui Tuong Phong）提出的 Phong 光照模型告诉我们，物体表面某一点的亮度由三部分组成：
 
-\`\`\`
+\`\`\`text
 最终颜色 = 环境光项(Ambient) + 漫反射项(Diffuse) + 高光项(Specular)
-\`\`\`
+\`\`\`text
 
 - **Ambient（环境光项）**：\`Ia × Ka\`，一个常数底色，模拟间接反射光的总量
 - **Diffuse（漫反射项）**：\`Ip × Kd × max(0, N·L)\`，N 是表面法线，L 是指向光源的单位向量。法线越正对光源，N·L 越接近 1，表面越亮——这就是"入射角决定亮度"的 Lambert 余弦定律
@@ -706,7 +706,7 @@ export const ch03: IChapter = {
 vec3 irradiance = dot(normalize(lightDir), normal);
 float diffuseTerm = max(irradiance, 0.0);
 vec3 color = lightColor * baseColor * diffuseTerm;
-\`\`\`
+\`\`\`text
 
 四种光源的区别，本质上是它们向这个公式提供 \`lightDir\`（方向）和衰减因子的方式不同。
 
@@ -812,7 +812,7 @@ gl_FragColor = vec4(diffuse * ndl * lightColor, 1.0);
 vec3 R = reflect(-L, N);
 float spec = pow(max(dot(R, V), 0.0), shininess);
 gl_FragColor = vec4(diffuse * ndl + specColor * spec, 1.0);
-\`\`\`
+\`\`\`text
 
 越往下，计算量越大，但真实感也越强。理解了这个"渐进叠加"的脉络，六大材质的定位就一目了然了。
 
@@ -911,10 +911,10 @@ ch03-demo-shininess
 
 PBR 的核心是**渲染方程**的实时近似，其中描述表面反射的关键函数叫 **BRDF**（双向反射分布函数）：给定入射方向和观察方向，返回光被反射的比例。Three.js 的 MeshStandardMaterial 实现的是 **Cook-Torrance BRDF**：
 
-\`\`\`
+\`\`\`text
 反射率 = kd · 漫反射项 + ks · 镜面反射项
 镜面项 = DFG / (4 (N·L) (N·V))
-\`\`\`
+\`\`\`text
 
 三个因子各有明确的物理含义：
 
@@ -930,7 +930,7 @@ vec3 F = fresnelSchlick(F0, V, H);       // F0 由 metalness 插值：非金属 
 float  D = GGXDistribution(N, H, roughness); // roughness 直接塑造高光形状
 float  G = SmithGeometry(N, V, L, roughness);
 vec3 specular = (D * G * F) / (4.0 * dot(N,V) * dot(N,L) + 1e-4);
-\`\`\`
+\`\`\`text
 
 其中 **F0**（垂直入射时的反射率）是理解 metalness 的钥匙：非金属的 F0 约 2%~5%（统一取 4%），金属的 F0 高达 60%~100% 且带颜色（金是金黄、铜是橙红）。metalness 参数实际做的事就是在"统一的 4% 灰"和"albedo 颜色作为 F0"之间插值，同时把 albedo 从漫反射项中移除。
 
@@ -1005,11 +1005,11 @@ ch03-demo-metalness
 
 法线贴图的颜色编码规则是标准化的：
 
-\`\`\`
+\`\`\`text
 R 通道 → 法线 X 偏移（128 = 无偏移，>128 偏 +x，<128 偏 -x）
 G 通道 → 法线 Y 偏移（同上）
 B 通道 → 法线 Z 分量（几乎恒为 255，即"朝向观察者"）
-\`\`\`
+\`\`\`text
 
 所以平坦表面是 \`rgb(128,128,255)\`——一种独特的淡紫色。法线贴图天生偏紫蓝色，就是这个原因。主演示的 \`makeNormalTexture()\` 手绘了这种编码：砖的上边缘画 G>128（法线偏上、被上方来光照亮），下边缘画 G<128（法线偏下、陷入阴影），左上方缘用 R 通道同理——四条"坡"围出一块块凸起的砖。
 
@@ -1068,7 +1068,7 @@ Three.js 的阴影主流方案叫 **Shadow Map（阴影贴图）**，它的思�
 float myDepth = 片元到光源的距离;
 float closestDepth = texture2D(shadowMap, shadowCoord.xy).r; // 光源视角下最近表面
 bool inShadow = myDepth > closestDepth + bias;  // 比"最近可见面"远 → 被挡
-\`\`\`
+\`\`\`text
 
 这个方案的精妙之处在于把 O(物体数) 的遮挡问题变成了 O(1) 的贴图查询；代价是 shadow map 分辨率有限——当场景很大而贴图只有 1024² 时，多个片元挤在同一个贴图像素上，判断就会出错，产生出经典的**阴影 acne（条纹状自阴影）**，解决办法就是 bias 参数（给比对加一个容差）。
 

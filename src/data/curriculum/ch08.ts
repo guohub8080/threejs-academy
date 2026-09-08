@@ -1231,7 +1231,7 @@ ch08-demo-additive-blend
 
 动画十二原则里的 Anticipation 同样适用于特效。一个爆炸在时间轴上是这样的：
 
-\`\`\`
+\`\`\`text
 亮度/密度
    ▲        ★ 峰值（爆发）
    │      ╱ ╲
@@ -1240,7 +1240,7 @@ ch08-demo-additive-blend
    │___╱  蓄力（前摇）
    └──────────────────────▶ 时间
       0.2s   0.1s    1~2s
-\`\`\`
+\`\`\`text
 
 1. **预备（Anticipation）**：效果出来前有蓄力/前摇 —— 聚气、光环收缩、地面裂纹发光，让玩家产生期待
 2. **爆发（Impact）**：峰值时刻，最亮、最大、最快，通常只持续 0.1~0.2 秒 —— 越短促越有冲击力
@@ -1252,12 +1252,12 @@ ch08-demo-additive-blend
 
 右侧预览的爆炸其实分了四层，这也是商业引擎（Unity VFX Graph / Unreal Niagara）里组织特效的标准方式 —— **特效是分层的，每层负责一件事**：
 
-\`\`\`
+\`\`\`text
 第 1 层：中心闪光球（Flash）    —— 爆发瞬间的「过曝感」，快速膨胀 + 衰减
 第 2 层：粒子群（Sparks）       —— 火星向球形方向飞散，带重力下坠
 第 3 层：地面烟雾环（Shockwave）—— 沿地面扩散的冲击波环
 第 4 层：屏幕震动（Camera Shake）—— 镜头随机偏移，制造力量感
-\`\`\`
+\`\`\`text
 
 ### 关键 API / 参数速查
 
@@ -1282,7 +1282,7 @@ const phi = Math.acos(2 * Math.random() - 1) * 0.7   // 俯仰角（压缩后偏
 vx = sin(phi) * cos(theta) * speed
 vy = cos(phi) * speed + 1                            // +1 整体上抬
 vz = sin(phi) * sin(theta) * speed
-\`\`\`
+\`\`\`text
 
 \`acos(2u-1)\` 是「球面均匀采样」的标准技巧：如果直接 \`u * PI\` 会在两极堆积。乘 0.7 把 phi 压窄，让爆炸「偏向上方」—— 真实爆炸在地面上是半球的，这是常见的美术修正。
 
@@ -1344,7 +1344,7 @@ ch08-demo-camera-shake
   size:     number,   // 有多大，通常随 lifeRatio 变化
   color:    Color,    // 什么颜色，通常随 lifeRatio 渐变
 }
-\`\`\`
+\`\`\`text
 
 注意 \`maxLife\` 的存在：只有知道「总寿命」，才能把剩余生命换算成 0~1 的进度比，进而驱动大小/颜色/透明度的变化曲线 —— 这是粒子「有生命感」的关键。
 
@@ -1358,12 +1358,12 @@ ch08-demo-particle-lifecycle
 
 一个完整的粒子系统 = **发射器（Emitter）+ 更新器（Updater）+ 渲染器（Renderer）** 三分离：
 
-\`\`\`
+\`\`\`text
 ┌────────────┐   每秒 N 个   ┌────────────┐   激活粒子表   ┌────────────┐
 │  Emitter   │ ────────────▶ │  数据池     │ ─────────────▶ │  Renderer  │
 │ 决定怎么出生 │   复用死槽位   │ (SoA数组)   │  逐个积分更新   │ Points一次性画│
 └────────────┘               └────────────┘                └────────────┘
-\`\`\`
+\`\`\`text
 
 - **发射器**控制「生」：每秒多少个（rate）、从哪出来（点/线/面/体）、初速度方向锥、初始大小/颜色/寿命。火焰发射器朝上、喷泉发射器朝上带锥角、爆炸发射器球形全向 —— 换发射器就是换特效。
 - **更新器**控制「活」：积分运动方程（重力/风力/阻力）、生命递减、按进度比插值外观。
@@ -1382,7 +1382,7 @@ for (每个活粒子 p) {
   p.opacity   = fadeCurve(ratio)
   if (p.life <= 0) p.active = false // ⑦ 死亡 → 回收进池子
 }
-\`\`\`
+\`\`\`text
 
 ①② 的顺序（先更新速度再用新速度更新位置）叫**半隐式欧拉（Symplectic Euler）**，比「先位置后速度」稳定得多 —— 弹跳类粒子尤其明显，能量不会越积越多。
 
@@ -1412,7 +1412,7 @@ while (emitAccumulator >= 1) {        // 够 1 个就发 1 个
   emitOne()
   emitAccumulator -= 1
 }
-\`\`\`
+\`\`\`text
 
 这样长期平均速率精确等于 emissionRate，且粒子出生时刻分布均匀，不会出现「一帧喷一团、一帧不喷」。
 
@@ -1483,7 +1483,7 @@ while (emitAccumulator >= 1) {        // 够 1 个就发 1 个
 
 ### 管线位置图
 
-\`\`\`
+\`\`\`text
  3D 场景 ──▶ 顶点/片元着色 ──▶ ┌──────────────┐
                               │ RenderTarget │  ← 场景变成一张「图」
                               └──────┬───────┘
@@ -1496,7 +1496,7 @@ while (emitAccumulator >= 1) {        // 够 1 个就发 1 个
                               ┌──────────────┐
                               │   屏幕       │  ← 最终输出
                               └──────────────┘
-\`\`\`
+\`\`\`text
 
 多个后处理效果串联（一个的输出是下一个的输入），叫 **Effect Chain / Effect Stack**。Three.js 的 \`EffectComposer\` 本质就是一个「RT 数组 + Pass 数组」的循环：\`for pass of passes: render(pass, inputRT) → outputRT; swap(input, output)\`。
 
@@ -1527,7 +1527,7 @@ vec2 offset = (uv - 0.5) * uAberration;   // 距中心越远偏移越大（真�
 r = texture(tDiffuse, uv - offset).r;     // 红往外扩
 g = texture(tDiffuse, uv).g;              // 绿不动
 b = texture(tDiffuse, uv + offset).b;     // 蓝往内收
-\`\`\`
+\`\`\`text
 
 **② Bloom（简化版）**：真实 Bloom 是「亮度阈值提取 → 若干次降采样模糊 → 若干次升采样 → 叠加」。我们一步做完：取 5×5 邻域平均近似模糊，然后只把「当前像素本身较亮」的部分加回来：
 
@@ -1535,7 +1535,7 @@ b = texture(tDiffuse, uv + offset).b;     // 蓝往内收
 vec3 blur  = 25 邻域平均(uv);              // 模糊版场景
 float lum  = dot(col, vec3(0.299, 0.587, 0.114)); // 亮度
 col += blur * uBloom * 0.6 * lum;          // 亮像素才吃到模糊光晕
-\`\`\`
+\`\`\`text
 
 这不是物理正确的 Bloom（会有「亮边缘吃周边颜色」的瑕疵），但 30 行内效果足够。想要真正的 Bloom，思路是：小 RT 降采样多模糊几次 —— 你会在练习里做。
 
@@ -1544,14 +1544,14 @@ col += blur * uBloom * 0.6 * lum;          // 亮像素才吃到模糊光晕
 \`\`\`glsl
 float gray = dot(col, vec3(0.299, 0.587, 0.114));
 col = mix(vec3(gray), col, uSaturation);  // 1 = 不变，0 = 纯灰，2 = 浓艳
-\`\`\`
+\`\`\`text
 
 **④ 暗角**：离屏幕中心越远越暗：
 
 \`\`\`glsl
 vec2 d = uv - 0.5;
 col *= 1.0 - dot(d, d) * uVignette * 2.5;
-\`\`\`
+\`\`\`text
 
 ## 关键 API / 参数速查
 
@@ -1620,33 +1620,33 @@ col *= 1.0 - dot(d, d) * uVignette * 2.5;
 
 真实的菲涅尔方程要解电磁波边界条件，很复杂。图形学用的是 Schlick 1994 的近似：
 
-\`\`\`
+\`\`\`text
 F(θ) = F₀ + (1 - F₀)(1 - cos θ)^exponent
 
 其中：
 θ      = 视线与表面法线的夹角
 F₀     = 垂直入射时的反射率（材质属性，金属高、绝缘体低）
 exponent = 衰减幂次（Schlick 原版是 5，特效里常调 2~8 控制边缘宽窄）
-\`\`\`
+\`\`\`text
 
 特效场景下我们甚至忽略 F₀，直接用：
 
 \`\`\`glsl
 float fresnel = pow(1.0 - max(dot(N, V), 0.0), uFresnelPower);
-\`\`\`
+\`\`\`text
 
 - \`N\`：表面法线（指向外）
 - \`V\`：从表面指向相机的视线方向
 - \`dot(N, V)\`：中心处 ≈ 1（正对）→ fresnel ≈ 0；边缘处 ≈ 0（擦边）→ fresnel ≈ 1
 
-\`\`\`
+\`\`\`text
          视线 V ──────────▶ 相机
             │  
      dot(N,V)=1           dot(N,V)≈0
      边缘暗 ╲              ╱ 边缘亮
              ╲____________╱
               球体（截面）
-\`\`\`
+\`\`\`text
 
 \`uFresnelPower\` 越大，\`(1-x)^p\` 曲线越「贴着边缘」—— 边缘光越细锐；越小则光晕越宽泛。这是参数里最值得玩的一个参数。
 
@@ -1697,7 +1697,7 @@ ch08-demo-fresnel-sphere
 float intensity = fresnel + scan * 0.5 + pulse * 0.2;
 vec3  col   = mix(baseCol, brightCol, intensity * 0.7);
 float alpha = clamp(intensity * 0.9, 0.0, 1.0);
-\`\`\`
+\`\`\`text
 
 fresnel 是主体，scan 加 0.5 的亮带，pulse 给整体呼吸 —— 每项贡献量不同，层级分明。**用加法组合多个弱效果，是特效 shader 的通用设计模式**。
 
@@ -1741,23 +1741,23 @@ fresnel 是主体，scan 加 0.5 的亮带，pulse 给整体呼吸 —— 每项
 
 **根本动机：用 2D 的成本骗到 3D 的观感。** 一团烟雾如果建成 3D 模型要几万个面，而一张半透明烟雾贴图 + 一个 quad 就够了 —— 只要它永远面对你，你永远看不到它「没有厚度」的破绽。
 
-\`\`\`
+\`\`\`text
         相机绕到侧面后：
 
    Billboard（正确）              普通 Quad（穿帮）
    ┌─────────┐                   │  ← 侧看成一条线
    │  💨烟雾  │  还是完整正面      │     烟雾「消失」了
    └─────────┘                   │
-\`\`\`
+\`\`\`text
 
 ## 数学本质：视图矩阵的「逆旋转」
 
 物体最终的朝向 = 模型旋转 × 相机旋转。要让物体**在屏幕上看起来不转**，就要让它的朝向**抵消掉相机的旋转**：
 
-\`\`\`
+\`\`\`text
 世界空间朝向 = 相机旋转的逆
 即：mesh.quaternion.copy(camera.quaternion)
-\`\`\`
+\`\`\`text
 
 相机向左转 30°，面片跟着向左转 30° —— 两者互相抵消，面片在屏幕上的投影始终不变。这就是本例手动 billboard 那一行的全部原理，简单到令人发指。
 
@@ -1783,7 +1783,7 @@ ch08-demo-billboard-one
 // 只对齐 Y 轴旋转：先算相机在物体坐标系下的水平方位角
 const dir = new THREE.Vector3().subVectors(camera.position, mesh.position)
 mesh.rotation.y = Math.atan2(dir.x, dir.z) // 只绕 Y 转，俯仰保持 0
-\`\`\`
+\`\`\`text
 
 游戏里的草地（总平面视角）、RPG 头顶血条（俯视角也要立着）用的都是柱面版。
 
@@ -1808,7 +1808,7 @@ const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62)
 g.addColorStop(0, 'rgba(255,255,255,1)')     // 中心实心
 g.addColorStop(0.4, 'rgba(255,140,60,0.6)')  // 中间过渡
 g.addColorStop(1, 'rgba(0,0,0,0)')           // 边缘透明 —— billboard 生命线
-\`\`\`
+\`\`\`text
 
 **边缘必须 alpha 渐变到 0**：billboard 是矩形面片，如果贴图四角不透明，你看到的就是一张张「方片纸」而不是光斑。配合 \`AdditiveBlending\`，黑色部分等于完全透明，光斑就能完美融进场景。
 
@@ -1871,20 +1871,20 @@ g.addColorStop(1, 'rgba(0,0,0,0)')           // 边缘透明 —— billboard �
 
 每一帧（严格说每个物理步长）做三件事：
 
-\`\`\`
+\`\`\`text
 ┌──────────────────────────────────────────────┐
 │ ① 积分：vel += g·dt;  pos += vel·dt          │  ← 每个球独立更新
 │ ② 检测：找出所有「互相重叠」或「越界」的碰撞对 │  ← 纯几何问题
 │ ③ 响应：把重叠分开 + 沿法线反弹速度           │  ← 动量守恒
 └──────────────────────────────────────────────┘
-\`\`\`
+\`\`\`text
 
 ### ① 积分：半隐式欧拉
 
 \`\`\`js
 b.vel.y -= gravity * dt      // 先更新速度
 b.pos.addScaledVector(b.vel, dt)  // 再用「新」速度更新位置
-\`\`\`
+\`\`\`text
 
 顺序很重要：先速度后位置（半隐式欧拉）在弹簧/弹跳系统中能量守恒性好；反过来（显式欧拉）能量会越积越多，球会越弹越高。
 
@@ -1892,9 +1892,9 @@ b.pos.addScaledVector(b.vel, dt)  // 再用「新」速度更新位置
 
 **球 vs 球** —— 3D 里最便宜的精确检测，只需一次距离计算：
 
-\`\`\`
+\`\`\`text
 碰撞条件：|posA - posB| < rA + rB
-\`\`\`
+\`\`\`text
 
 不满足时还可以顺手算「分离方向」：\`n = (posB - posA).normalize()\`，就是碰撞法线（从 A 指向 B）。**避免了开方**：比较距离平方 \`dist² < (rA+rB)²\` 即可，大规模优化时用。
 
@@ -1904,7 +1904,7 @@ b.pos.addScaledVector(b.vel, dt)  // 再用「新」速度更新位置
 if (b.pos.y - b.radius < 0) { /* 撞地板 */ }
 if (b.pos.x >  lim - b.radius) { /* 撞 +X 墙 */ }
 if (b.pos.x < -lim + b.radius) { /* 撞 -X 墙 */ }
-\`\`\`
+\`\`\`text
 
 每个轴独立处理，简单且快。这也是 \`THREE.Box3.intersectsSphere()\` 内部做的事 —— 但游戏循环里自己写逐轴判断更可控（能直接拿到法线做反弹）。
 
@@ -1918,7 +1918,7 @@ if (b.pos.x < -lim + b.radius) { /* 撞 -X 墙 */ }
 const overlap = (minDist - dist) / 2
 A.pos -= n * overlap
 B.pos += n * overlap
-\`\`\`
+\`\`\`text
 
 **冲量响应（反弹）**：只处理「互相靠近」的对（\`velAlongNormal < 0\`，沿法线的相对速度为负 = 正在接近）。等质量弹性碰撞时，法线速度分量交换；带弹性系数（restitution，符号 e）的版本：
 
@@ -1927,7 +1927,7 @@ const e = restitution              // 0 = 完全非弹性（铅球落地），1 
 const j = -(1 + e) * velAlongNormal / 2   // 等质量：质量项约分为 1/2
 A.vel += -j * n
 B.vel += +j * n
-\`\`\`
+\`\`\`text
 
 \`e\` 就是上方「弹性系数」参数：拖到 0.95 是打不死的弹力球，拖到 0.3 是铅块砸地。**墙/地板可以视为质量无穷大的球**：直接把法线速度分量取反乘 e（\`vel.y = -vel.y * e\`），不给出冲量。
 
@@ -1956,7 +1956,7 @@ while (accumulator >= FIXED_DT) {
   physicsStep()          // 物理永远以 1/60 步进
   accumulator -= FIXED_DT
 }
-\`\`\`
+\`\`\`text
 
 物理以恒定步长演进（确定性、稳定），渲染每帧一次。 accumulator 上限钳制（本例 0.1s）防止切后台回来一口气模拟几百步。商业引擎的 \`fixedUpdate\`（Unity）/ \`physics tick\`（Unreal）就是这个机制。
 

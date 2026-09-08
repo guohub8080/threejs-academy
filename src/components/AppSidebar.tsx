@@ -13,7 +13,7 @@ import {
   SidebarMenuSubButton,
 } from '@/components/ui/sidebar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { MOCK_CURRICULUM, getTotalSectionCount } from '@/data/curriculum';
+import { MOCK_CURRICULUM } from '@/data/curriculum';
 import {
   Home,
   Sigma,
@@ -25,12 +25,9 @@ import {
   Sparkles,
   Cpu,
   ChevronRight,
-  CheckCircle2,
-  Circle,
   Wand2,
   Palette,
 } from 'lucide-react';
-import { useProgress } from '@/hooks/useProgress';
 import { cn } from '@/lib/utils';
 
 const ICON_MAP: Record<string, typeof Home> = {
@@ -47,8 +44,6 @@ const ICON_MAP: Record<string, typeof Home> = {
 
 export default function AppSidebar() {
   const location = useLocation();
-  const { isCompleted, completedCount, total } = useProgress();
-
   const isLessonPath = location.pathname.startsWith('/lesson/');
   const currentChapterId = isLessonPath ? location.pathname.split('/')[2] : null;
   const [openChapters, setOpenChapters] = useState<Record<string, boolean>>(() => {
@@ -90,24 +85,6 @@ export default function AppSidebar() {
               </SidebarMenuButton>
             </SidebarMenuItem>
 
-            {/* 学习进度摘要 */}
-            <SidebarMenuItem className="group-data-[state=collapsed]:hidden">
-              <div className="px-2 py-3">
-                <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">学习进度</span>
-                  <span className="font-medium text-foreground">
-                    {completedCount}/{total}
-                  </span>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary transition-all"
-                    style={{ width: `${(completedCount / total) * 100}%` }}
-                  />
-                </div>
-              </div>
-            </SidebarMenuItem>
-
             {/* 章节列表 */}
             {MOCK_CURRICULUM.map(chapter => {
               const Icon = ICON_MAP[chapter.icon] || BookOpen;
@@ -144,7 +121,6 @@ export default function AppSidebar() {
                       {chapter.sections.map(section => {
                         const sectionPath = `/lesson/${chapter.id}/${section.id}`;
                         const active = location.pathname === sectionPath;
-                        const done = isCompleted(section.id);
                         return (
                           <SidebarMenuSubItem key={section.id}>
                             <SidebarMenuSubButton asChild isActive={active}>
@@ -155,11 +131,6 @@ export default function AppSidebar() {
                                   active && 'font-medium',
                                 )}
                               >
-                                {done ? (
-                                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" />
-                                ) : (
-                                  <Circle className="h-3.5 w-3.5 shrink-0 text-muted-foreground/50" />
-                                )}
                                 <span className="truncate">{section.title}</span>
                               </NavLink>
                             </SidebarMenuSubButton>
